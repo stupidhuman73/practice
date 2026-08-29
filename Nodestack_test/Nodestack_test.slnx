@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="Nodestack_test.vcxproj" Id="6714386c-b83c-43b4-8a49-fd8360ec6fc2" />
+</Solution>
