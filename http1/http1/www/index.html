@@ -1,0 +1,43 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>我的第一个网站</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div id="userArea">
+        <span id="welcomeMsg"></span>
+        <button id="loginBtn">登录</button>
+        <button id="logoutBtn" style="display:none;">退出</button>
+    </div>
+    <h1>欢迎来到我的 C++ 服务器！</h1>
+    <p>试试访问 <a href="/hello">/hello</a></p>
+    <p>这是我家的猫 <a href="/cat.png">/cat</a></p>
+    <form id="greetForm">
+        <input type="text" id="nameInput" name="name" placeholder="输入名字">
+        <button type="submit">提交</button>
+    </form>
+
+    <!-- 用来显示 AJAX 返回的结果 -->
+    <p id="result"></p>
+
+    <div id="loginPanel" class="hidden">
+        <h2>登录 / 注册</h2>
+        <input type="text" id="loginName" placeholder="用户名">
+        <input type="password" id="loginPassword" placeholder="密码">
+        <div class="btn-group">
+            <button id="doLogin">登录</button>
+            <button id="doRegister">注册</button>
+            <button id="closePanel">取消</button>
+        </div>
+        <p id="loginMsg"></p>
+    </div>
+
+    <div id="userInformation" class="hidden">
+        <p id="userName"></p>
+        <p id="userID"></p>
+    </div>
+    <script src="/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,181 @@
+body {
+    background: #f0f4f8;
+    font-family: "微软雅黑", Arial, sans-serif;
+    text-align: center;
+    padding: 50px;
+}
+
+h1 {
+    color: #2c3e50;
+    font-size: 36px;
+}
+
+p {
+    color: #555;
+    font-size: 18px;
+}
+
+form {
+    margin: 30px auto;
+    padding: 20px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    display: inline-block;
+}
+
+input[type="text"] {
+    padding: 10px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    width: 200px;
+}
+
+button {
+    padding: 10px 20px;
+    font-size: 16px;
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-left: 10px;
+}
+
+    button:hover {
+        background: #2980b9;
+    }
+
+#result {
+    margin-top: 20px;
+    font-size: 20px;
+    color: #e74c3c;
+    font-weight: bold;
+}
+/* ========== 右上角用户区 ========== */
+#userArea {
+    position: fixed;
+    top: 20px;
+    right: 30px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+}
+
+#loginBtn, #logoutBtn {
+    padding: 8px 16px;
+    font-size: 15px;
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+    #loginBtn:hover, #logoutBtn:hover {
+        background: #2980b9;
+    }
+
+#welcomeMsg {
+    color: #2c3e50;
+    font-weight: bold;
+}
+
+/* ========== 登录面板 ========== */
+#loginPanel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    z-index: 1000;
+    text-align: center;
+}
+
+    #loginPanel.hidden {
+        display: none;
+    }
+
+    #loginPanel h2 {
+        margin-top: 0;
+        color: #2c3e50;
+    }
+
+    #loginPanel input {
+        display: block;
+        width: 250px;
+        padding: 10px;
+        margin: 12px auto;
+        font-size: 15px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+    }
+
+.btn-group {
+    margin-top: 15px;
+}
+
+    .btn-group button {
+        padding: 8px 18px;
+        margin: 0 5px;
+        font-size: 15px;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+        color: white;
+    }
+
+#doLogin {
+    background: #27ae60;
+}
+
+#doRegister {
+    background: #3498db;
+}
+
+#closePanel {
+    background: #95a5a6;
+}
+
+#doLogin:hover {
+    background: #229954;
+}
+
+#doRegister:hover {
+    background: #2980b9;
+}
+
+#closePanel:hover {
+    background: #7f8c8d;
+}
+
+#loginMsg {
+    margin-top: 15px;
+    font-size: 15px;
+    color: #e74c3c;
+}
+
+
+
+
+#userInformation {
+    position: fixed;
+    top: 20%;
+    left: 90%;
+    transform: translate(-50%, -50%);
+    background: white;
+    padding: 30px 40px;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    z-index: 1000;
+    text-align: center;
+}
+
+    #userInformation.hidden {
+        display: none;
+    }
