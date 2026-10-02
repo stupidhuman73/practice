@@ -57,32 +57,45 @@ closePanel.addEventListener("click", () => {
 
 // 登录
 doLogin.addEventListener("click", () => {
+    //获取用户名和密码
     const name = loginName.value;
     const password = loginPassword.value;
+    //若为空则报错
     if (!name || !password) {
         loginMsg.textContent = "请输入用户名和密码";
         return;
     }
+    //发送登录请求
     fetch("/login", {
+        //请求方法是POST
         method: "POST",
+        //请求体的格式是“URL 编码的表单数据
         headers: { "Content-Type": "application/x-www-form-urlencoded; charset=utf-8" },
+        //请求的内容由名字和密码两部分组成
         body: "name=" + encodeURIComponent(name) + "&password=" + encodeURIComponent(password)
     })
-    .then(r => r.text())
+    //then回调，等服务器回复后再执行
+    .then(r => r.text())//把服务器返回的数据转成字符串
     .then(data => {
+        //显示登录结果
         loginMsg.textContent = data;
+        //如果登录结果为成功，则...
         if (data.includes("成功")) {
+            //隐藏登录界面
             loginPanel.classList.add("hidden");
-            userName.textContent = "用户名：" + name;
-            showLoggedIn(name);
+            userName.textContent = "用户名：" + name;//将用户名设置为名字
+            showLoggedIn(name);//显示欢迎界面
+            //发送请求，返回ID
             fetch("/getID",{
                 method:"POST",
                 headers: { "Content-Type": "application/x-www-form-urlencoded; charset=utf-8" },
                 body: "name=" + encodeURIComponent(name)
             })
+            //将返回值转化为文本
             .then(res => res.text())
             .then(data =>{
-                if (data.includes("未找到")) {
+                //若没找到，显示未知，找到了则显示用户ID
+                if (data.includes("用户")) {
                    userID.textContent = "ID: 未知";
                 } else {
                     userID.textContent = "ID: " + data;}
@@ -92,7 +105,7 @@ doLogin.addEventListener("click", () => {
 });
 
 // 注册
-doRegister.addEventListener("click", () => {
+doRegister.addEventListener("click", async () => {
     //获取用户名和密码
     const name = loginName.value;
     const password = loginPassword.value;
@@ -101,21 +114,23 @@ doRegister.addEventListener("click", () => {
         loginMsg.textContent = "请输入用户名和密码";
         return;
     }
-    //发送请求
-    fetch("/register", {
-        //请求方法是POST
-        method: "POST",
-        //请求体的格式是“URL 编码的表单数据
-        headers: { "Content-Type": "application/x-www-form-urlencoded; charset=utf-8" },
-        //请求体内容由名称与密码两部分组成
-        body: "name=" + encodeURIComponent(name) + "&password=" + encodeURIComponent(password)
-    })
-    //then回调，等服务器回复后再执行 
-    .then(r => r.text())// 把服务器返回的数据转成字符串
-    .then(data => {
-        //将结果返回到屏幕上
-        loginMsg.textContent = data;
-    });
+
+    try
+    {   //发送请求
+        const register_response = await fetch("/register", {
+           //请求方法是POST
+           method: "POST",
+            //请求体的格式是“URL 编码的表单数据
+            headers: { "Content-Type": "application/x-www-form-urlencoded; charset=utf-8" },
+            //请求体内容由名称与密码两部分组成
+            body: "name=" + encodeURIComponent(name) + "&password=" + encodeURIComponent(password)
+        })
+        const message =  await register_response.text();
+        loginMsg.textContent = message;
+    }catch(error)
+    {
+        loginMsg.textContent = "连接出错，请检查服务器";
+    }
 });
 
 // 退出
@@ -126,6 +141,9 @@ logoutBtn.addEventListener("click", () => {
     logoutBtn.style.display = "none";
     //显示登入按钮
     loginBtn.style.display = "inline-block";
+    //清除用户信息
+    userID.textContent = "";
+    userName.textContent = "";
 });
 
 // 显示已登录状态
@@ -140,9 +158,11 @@ function showLoggedIn(name) {
 
 //用户信息面板
 welcomeMsg.addEventListener("mouseover", () =>{
+    //鼠标移至上面时显示
     userInformation.classList.remove("hidden");
 });
 
 welcomeMsg.addEventListener("mouseout", () =>{
+    //鼠标移开时隐藏
     userInformation.classList.add("hidden");
 });

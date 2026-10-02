@@ -162,7 +162,7 @@ button {
 
 
 
-
+/*用户信息显示*/
 #userInformation {
     position: fixed;
     top: 20%;
@@ -175,7 +175,7 @@ button {
     z-index: 1000;
     text-align: center;
 }
-
+    /*hidden类的效果为隐藏*/
     #userInformation.hidden {
         display: none;
     }

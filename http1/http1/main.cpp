@@ -224,6 +224,7 @@ int main() {
         sqlite3_finalize(stmt);
         sqlite3_close(db);
 
+        //找到了，则返回ID，没找到返回未找到
         if(found)
         {
             res.set_content(std::to_string(userId), "text/plain;charset=utf-8");
