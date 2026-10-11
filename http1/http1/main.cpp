@@ -1,11 +1,21 @@
-﻿#include "httplib.h"
+﻿//服务器所用库
+#include "httplib.h"
 #include <iostream>
 #include <fstream>
-#include <windows.h>
-#include "sqlite3.h"
 #include <sstream>
+#include <windows.h>
+//数据库所用库
+#include "sqlite3.h"
+//哈希加密所用库
 #include <argon2.h>
 #include <random>
+//连接池所用库
+#include <thread>
+#include <mutex>
+#include <condition_variable>
+#include <queue>
+#include <functional>
+#include <vector>
 
 //创建数据库
 bool initDatabase();
@@ -95,7 +105,7 @@ int main() {
         //生成密码哈希并将结果存储至result中
         int result = argon2id_hash_encoded(
             3,              // 迭代次数
-            65536,          // 内存使用量 (KB)
+            32768,          // 内存使用量 (KB)
             1,              // 并行度 (用几个线程算)
             password.c_str(), password.length(),//密码与密码长度
             salt, sizeof(salt),    // 传入生成的盐
@@ -114,6 +124,7 @@ int main() {
         //打开数据库，将db连接至数据库
         sqlite3* db;
         sqlite3_open("users.db", &db);
+        sqlite3_busy_timeout(db, 5000);//每次打开后静止5s，防止崩溃
 
         //编写sql，明确是写入
         std::string sql = "INSERT INTO users (name, password_hash) VALUES (?, ?);";
@@ -148,6 +159,7 @@ int main() {
         //打开数据库，将db连接至数据库
         sqlite3* db;
         sqlite3_open("users.db", &db);
+        sqlite3_busy_timeout(db, 5000);//每次打开后静止5s,防止崩溃
 
         //——————查询部分——————
         //编写sql，明确是读取,根据用户名查询哈希值

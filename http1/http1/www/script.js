@@ -55,7 +55,7 @@ closePanel.addEventListener("click", () => {
     loginPanel.classList.add("hidden");
 });
 
-// 登录
+// 登录(使用.then与.catch)
 doLogin.addEventListener("click", () => {
     //获取用户名和密码
     const name = loginName.value;
@@ -104,7 +104,7 @@ doLogin.addEventListener("click", () => {
     });
 });
 
-// 注册
+// 注册(使用async与await)
 doRegister.addEventListener("click", async () => {
     //获取用户名和密码
     const name = loginName.value;

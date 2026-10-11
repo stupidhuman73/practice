@@ -38,6 +38,15 @@
     <ClCompile Include="sqlite3.c">
       <Filter>资源文件</Filter>
     </ClCompile>
+    <ClCompile Include="httplib_note.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="sqlite3_note.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="argon2_note.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="www\index.html">

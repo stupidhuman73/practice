@@ -147,12 +147,15 @@
     <ClInclude Include="sqlite3ext.h" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="argon2_note.cpp" />
+    <ClCompile Include="httplib_note.cpp" />
     <ClCompile Include="main.cpp">
       <AdditionalOptions Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">/utf-8 %(AdditionalOptions)</AdditionalOptions>
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">E:\c++\http1\http1</AdditionalIncludeDirectories>
     </ClCompile>
     <ClCompile Include="shell.c" />
     <ClCompile Include="sqlite3.c" />
+    <ClCompile Include="sqlite3_note.cpp" />
   </ItemGroup>
   <ItemGroup>
     <None Include="sqlite3.def" />
