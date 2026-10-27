@@ -162,20 +162,28 @@ button {
 
 
 
-/*用户信息显示*/
+/* 用户信息显示 */
 #userInformation {
     position: fixed;
-    top: 20%;
-    left: 90%;
-    transform: translate(-50%, -50%);
+    top: 60px; /* 紧贴在右上角用户区(约20px高)的下方 */
+    right: 30px; /* 和右上角用户区保持右侧对齐 */
     background: white;
-    padding: 30px 40px;
+    padding: 15px 25px;
     border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15); /* 阴影稍微柔和一点 */
     z-index: 1000;
-    text-align: center;
+    text-align: left; /* 左对齐看起来更像正式的信息卡片 */
+    /* 🔥 核心修复：防止换行，保持美观 */
+    white-space: nowrap;
 }
-    /*hidden类的效果为隐藏*/
+
+    /* 为了让名字和 ID 排列整齐，稍微调整一下 p 标签 */
+    #userInformation p {
+        margin: 8px 0;
+        font-size: 16px;
+        color: #2c3e50;
+    }
+
     #userInformation.hidden {
         display: none;
     }
