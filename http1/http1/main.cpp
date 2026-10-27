@@ -21,6 +21,8 @@
 #include "ThreadPool.h"
 //导入使用线程池必须的future
 #include <future>
+//导入log
+#include"logger.h"
 
 //创建数据库
 bool initDatabase();
@@ -128,12 +130,13 @@ int main() {
             );
 
             if (result == ARGON2_OK) {
+                LOG_INFO("密码哈希成功！");
                 promise->set_value(std::string(hashed));    // 告诉主线程算完了
             }
             else {
+                LOG_ERROR("密码哈希失败！");
                 promise->set_value("");                     // 出错了
             }
-            std::cout << "哈希成功！" << std::endl;
         });
         
         //阻塞于此，防止继续运行，直到拿到结果
@@ -154,21 +157,29 @@ int main() {
         std::string sql = "INSERT INTO users (name, password_hash) VALUES (?, ?);";
         //将写好的sql语句编辑为可执行的sql指令，存入stmt中
         sqlite3_stmt* stmt;
-        sqlite3_prepare_v2(db, sql.c_str(), -1, &stmt, nullptr);
+        int rc= sqlite3_prepare_v2(db, sql.c_str(), -1, &stmt, nullptr);    //状态码存入rc
+        if (rc != SQLITE_OK) {                                              //如果失败了则报错
+            LOG_ERROR("SQL 编译失败: " + std::string(sqlite3_errmsg(db)));
+            res.status = 500;
+            res.set_content("服务器内部错误", "text/plain;charset=utf-8");
+            return;                                                         //return让Guard归还链接
+        }
         //将写入操作编入sql指令中
         sqlite3_bind_text(stmt, 1, name.c_str(), -1, SQLITE_TRANSIENT);
         sqlite3_bind_text(stmt, 2, hashed_password.c_str(), -1, SQLITE_TRANSIENT);
 
         //执行sql语句，将结果写入rc中
-        int rc = sqlite3_step(stmt);
+        rc = sqlite3_step(stmt);
         //销毁预编译语句
         sqlite3_finalize(stmt);
 
         //根据写入返回结果
         if (rc == SQLITE_DONE) {
+            LOG_INFO(name + " 注册成功");
             res.set_content("注册成功！", "text/plain;charset=utf-8");
         }
         else {
+            LOG_INFO(name + " 注册失败");
             res.set_content("注册失败，用户名可能已存在。", "text/plain;charset=utf-8");
         }
         });
@@ -188,7 +199,13 @@ int main() {
         std::string sql = "SELECT password_hash FROM users WHERE name = ?;";
         // 把 SQL 字符串编译成可执行的指令，存入 stmt
         sqlite3_stmt* stmt;
-        sqlite3_prepare_v2(db, sql.c_str(), -1, &stmt, nullptr);
+        int rc = sqlite3_prepare_v2(db, sql.c_str(), -1, &stmt, nullptr);   //将状态码存入rc中
+        if (rc != SQLITE_OK) {                                              //如果失败了则报错
+            LOG_ERROR("SQL 编译失败: " + std::string(sqlite3_errmsg(db)));
+            res.status = 500;
+            res.set_content("服务器内部错误", "text/plain;charset=utf-8");
+            return;                                                         //return让Guard归还链接
+        }
         //将查询操作编入sql指令中，填充问号的部分
         sqlite3_bind_text(stmt, 1, name.c_str(), -1, SQLITE_TRANSIENT);
 
@@ -214,9 +231,11 @@ int main() {
 
         //用哈希验证密码
         if (found && argon2id_verify(stored_hash.c_str(), password.c_str(), password.length()) == ARGON2_OK) {
+            LOG_INFO(name + " 登录成功");
             res.set_content("登录成功！", "text/plain;charset=utf-8");
         }
         else {
+            LOG_INFO(name + " 登录失败");
             res.set_content("用户名或密码错误。", "text/plain;charset=utf-8");
         }
     });
@@ -227,6 +246,7 @@ int main() {
         std::string name = req.get_param_value("name");
         //如果用户名称为空，则返回空
         if (name.empty()) {
+            LOG_INFO("返回ID失败");
             res.set_content("请提供用户名", "text/plain;charset=utf-8");
             return;
         }
@@ -239,7 +259,13 @@ int main() {
         std::string sql = "SELECT id FROM users WHERE name = ?";
         // 把 SQL 字符串编译成可执行的指令，存入 stmt
         sqlite3_stmt* stmt;
-        sqlite3_prepare_v2(db, sql.c_str(), -1, &stmt, nullptr);
+        int rc = sqlite3_prepare_v2(db, sql.c_str(), -1, &stmt, nullptr);
+        if (rc != SQLITE_OK) {                                              //如果失败了则报错
+            LOG_ERROR("SQL 编译失败: " + std::string(sqlite3_errmsg(db)));
+            res.status = 500;
+            res.set_content("服务器内部错误", "text/plain;charset=utf-8");
+            return;                                                         //return让Guard归还链接
+        }
         //将查询操作编入sql指令中，填充问号的部分
         sqlite3_bind_text(stmt, 1, name.c_str(), -1, SQLITE_TRANSIENT);
 
@@ -259,17 +285,19 @@ int main() {
         //找到了，则返回ID，没找到返回未找到
         if(found)
         {
+            LOG_INFO(name + "返回ID成功,ID为" + std::to_string(userId));
             res.set_content(std::to_string(userId), "text/plain;charset=utf-8");
         }
         else
         {
+            LOG_INFO(name + "未找到ID");
             res.set_content("未找到对应的用户ID！", "text/plain;charset=utf-8");
         }
         
     });
 
     //启动服务器
-    std::cout << "服务器启动，请访问 http://127.0.0.1:8080" << std::endl;
+    LOG_INFO("服务器启动，请访问 http://127.0.0.1:8080");
     svr.listen("0.0.0.0", 8080);  // 阻塞在这里，等顾客上门
     return 0;
 }
@@ -282,7 +310,7 @@ bool initDatabase() {
     int rc = sqlite3_open("users.db", &db);
     //如果失败，则报错
     if (rc != SQLITE_OK) {
-        std::cerr << "数据库打开失败: " << sqlite3_errmsg(db) << std::endl;
+        LOG_ERROR("数据库打开失败");
         return false;
     }
 
@@ -301,7 +329,7 @@ bool initDatabase() {
     //建表
     rc = sqlite3_exec(db, sql, nullptr, nullptr, &errMsg);
     if (rc != SQLITE_OK) {
-        std::cerr << "建表失败: " << errMsg << std::endl;
+        LOG_ERROR("建表失败");
         sqlite3_free(errMsg);   // 释放错误信息内存
         sqlite3_close(db);
         return false;
@@ -309,7 +337,7 @@ bool initDatabase() {
 
     // 4. 关闭数据库
     sqlite3_close(db);
-    std::cout << "数据库初始化成功！" << std::endl;
+    LOG_INFO("数据库初始化成功");
     return true;
 }
 
