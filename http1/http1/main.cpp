@@ -16,6 +16,11 @@
 #include <queue>
 #include <functional>
 #include <vector>
+//导入连接池与线程池
+#include "SQlitePool.h"
+#include "ThreadPool.h"
+//导入使用线程池必须的future
+#include <future>
 
 //创建数据库
 bool initDatabase();
@@ -27,6 +32,10 @@ int main() {
     //创建数据库
     SetConsoleOutputCP(CP_UTF8);
     initDatabase();
+    //创建连接池
+    SQlitePool dbpool("users.db", 5);
+    //创建线程池
+    ThreadPool hashpool(2);
 
     //创建server对象
     httplib::Server svr;
@@ -87,44 +96,59 @@ int main() {
         });
 
     // ---- POST：注册 ----
-    svr.Post("/register", [](const httplib::Request& req, httplib::Response& res) {
+    svr.Post("/register", [& dbpool,& hashpool](const httplib::Request& req, httplib::Response& res) {
         //获取名字和密码
         std::string name = req.get_param_value("name");
         std::string password = req.get_param_value("password");
 
-        //——————哈希加密——————
-        // 生成随机盐 
-        unsigned char salt[16];   // 16 字节的盐
-        std::random_device rd;    // 系统熵源，比 rand() 安全得多
-        for (int i = 0; i < 16; i++) {
-            //填充盐
-            salt[i] = static_cast<unsigned char>(rd());
-        }
-        //字符串hashed用于哈希缓冲区
-        char hashed[128];
-        //生成密码哈希并将结果存储至result中
-        int result = argon2id_hash_encoded(
-            3,              // 迭代次数
-            32768,          // 内存使用量 (KB)
-            1,              // 并行度 (用几个线程算)
-            password.c_str(), password.length(),//密码与密码长度
-            salt, sizeof(salt),    // 传入生成的盐
-            32,//原始哈希长度
-            hashed, sizeof(hashed)
-        );
-        //若未能成功生成则报错
-        if (result != ARGON2_OK) {
-            res.set_content("密码哈希生成失败", "text/plain;charset=utf-8");
+        //使用promise，以方便后面阻塞
+        auto promise = std::make_shared<std::promise<std::string>>();//生成一个promise
+        std::future<std::string> future = promise->get_future();  //从promise那搞一个future，用于传递结果
+
+        hashpool.enqueue([password, promise] {  //通过连接池执行这个哈希加密线程
+            //——————哈希加密——————
+            // 生成随机盐 
+            unsigned char salt[16];   // 16 字节的盐
+            std::random_device rd;    // 系统熵源，比 rand() 安全得多
+            for (int i = 0; i < 16; i++) {
+                //填充盐
+                salt[i] = static_cast<unsigned char>(rd());
+            }
+            //字符串hashed用于哈希缓冲区
+            char hashed[128];
+            //生成密码哈希并将结果存储至result中
+            int result = argon2id_hash_encoded(
+                3,              // 迭代次数
+                32768,          // 内存使用量 (KB)
+                1,              // 并行度 (用几个线程算)
+                password.c_str(), password.length(),//密码与密码长度
+                salt, sizeof(salt),    // 传入生成的盐
+                32,//原始哈希长度
+                hashed, sizeof(hashed)
+            );
+
+            if (result == ARGON2_OK) {
+                promise->set_value(std::string(hashed));    // 告诉主线程算完了
+            }
+            else {
+                promise->set_value("");                     // 出错了
+            }
+            std::cout << "哈希成功！" << std::endl;
+        });
+        
+        //阻塞于此，防止继续运行，直到拿到结果
+        std::string hashed_password = future.get();
+
+        if (hashed_password.empty()) {
+            res.set_content("密码哈希生成失败", "text/plain;charset=utf-8");    //如果失败了，则返回生成失败
+
             return;
-        };
-        //将char转为string
-        std::string hashed_password(hashed);
+        }
 
         //————————写入部分————————
-        //打开数据库，将db连接至数据库
-        sqlite3* db;
-        sqlite3_open("users.db", &db);
-        sqlite3_busy_timeout(db, 5000);//每次打开后静止5s，防止崩溃
+        //从连接池那里获取数据库的指针
+        ConnectionGuard cg(dbpool);     //创建guard
+        sqlite3* db = cg.get();         //从guard获取数据库指针
 
         //编写sql，明确是写入
         std::string sql = "INSERT INTO users (name, password_hash) VALUES (?, ?);";
@@ -137,9 +161,8 @@ int main() {
 
         //执行sql语句，将结果写入rc中
         int rc = sqlite3_step(stmt);
-        //销毁预编译语句，关闭数据库
+        //销毁预编译语句
         sqlite3_finalize(stmt);
-        sqlite3_close(db);
 
         //根据写入返回结果
         if (rc == SQLITE_DONE) {
@@ -151,15 +174,14 @@ int main() {
         });
 
     // ---- POST：登录 ----
-    svr.Post("/login", [](const httplib::Request& req, httplib::Response& res) {
+    svr.Post("/login", [&dbpool](const httplib::Request& req, httplib::Response& res) {
         //获取名字和密码
         std::string name = req.get_param_value("name");
         std::string password = req.get_param_value("password");
 
-        //打开数据库，将db连接至数据库
-        sqlite3* db;
-        sqlite3_open("users.db", &db);
-        sqlite3_busy_timeout(db, 5000);//每次打开后静止5s,防止崩溃
+        //从连接池那里获取数据库的指针
+        ConnectionGuard cg(dbpool);     //创建guard
+        sqlite3* db = cg.get();         //从guard获取数据库指针
 
         //——————查询部分——————
         //编写sql，明确是读取,根据用户名查询哈希值
@@ -187,9 +209,8 @@ int main() {
                 found = true;
             }
         }
-        //销毁预编译语句，关闭数据库
+        //销毁预编译语句
         sqlite3_finalize(stmt);
-        sqlite3_close(db);
 
         //用哈希验证密码
         if (found && argon2id_verify(stored_hash.c_str(), password.c_str(), password.length()) == ARGON2_OK) {
@@ -201,7 +222,7 @@ int main() {
     });
 
     //————————POST:返回用户ID————————
-    svr.Post("/getID", [](const httplib::Request& req, httplib::Response& res) {
+    svr.Post("/getID", [&dbpool](const httplib::Request& req, httplib::Response& res) {
         //获取名字
         std::string name = req.get_param_value("name");
         //如果用户名称为空，则返回空
@@ -210,9 +231,9 @@ int main() {
             return;
         }
 
-        //打开数据库，将db连接至数据库
-        sqlite3* db;
-        sqlite3_open("users.db", &db);
+        //从连接池那里获取数据库的指针
+        ConnectionGuard cg(dbpool);     //创建guard
+        sqlite3* db = cg.get();         //从guard获取数据库指针
         //——————读出部分——————
         //编写sql语句，明确是读出
         std::string sql = "SELECT id FROM users WHERE name = ?";
@@ -232,9 +253,8 @@ int main() {
             found = true;
         }
 
-        //销毁预编译语句，关闭数据库
+        //销毁预编译语句
         sqlite3_finalize(stmt);
-        sqlite3_close(db);
 
         //找到了，则返回ID，没找到返回未找到
         if(found)
