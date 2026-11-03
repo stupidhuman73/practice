@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="word_challenge/word_challenge.vcxproj" Id="3faf97c8-775f-4ab4-b404-464d6440af37" />
+</Solution>

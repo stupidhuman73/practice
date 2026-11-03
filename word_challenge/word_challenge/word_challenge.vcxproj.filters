@@ -1,0 +1,117 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="源文件">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;c++;cppm;ixx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="头文件">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    </Filter>
+    <Filter Include="资源文件">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="源文件\include">
+      <UniqueIdentifier>{5da7edef-7e32-405a-a1ce-8be81ae594d8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="源文件\www">
+      <UniqueIdentifier>{313b2b64-117d-4208-a124-5e95064cdf79}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="源文件\src">
+      <UniqueIdentifier>{6abab5ac-4af8-42a9-bfe3-c8f8565bb0e0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="源文件\libs">
+      <UniqueIdentifier>{723891db-e095-4cdd-a4e6-59ec13736a2f}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="main.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+    <ClCompile Include="include\SQlitePool.cpp">
+      <Filter>源文件\include</Filter>
+    </ClCompile>
+    <ClCompile Include="include\ThreadPool.cpp">
+      <Filter>源文件\include</Filter>
+    </ClCompile>
+    <ClCompile Include="libs\shell.c">
+      <Filter>源文件\libs</Filter>
+    </ClCompile>
+    <ClCompile Include="libs\sqlite3.c">
+      <Filter>源文件\libs</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="include\logger.h">
+      <Filter>源文件\include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\SQlitePool.h">
+      <Filter>源文件\include</Filter>
+    </ClInclude>
+    <ClInclude Include="include\ThreadPool.h">
+      <Filter>源文件\include</Filter>
+    </ClInclude>
+    <ClInclude Include="src\userRoutes.h">
+      <Filter>源文件\src</Filter>
+    </ClInclude>
+    <ClInclude Include="include\utils.h">
+      <Filter>源文件\include</Filter>
+    </ClInclude>
+    <ClInclude Include="libs\argon2.h">
+      <Filter>源文件\libs</Filter>
+    </ClInclude>
+    <ClInclude Include="libs\httplib.h">
+      <Filter>源文件\libs</Filter>
+    </ClInclude>
+    <ClInclude Include="libs\sqlite3.h">
+      <Filter>源文件\libs</Filter>
+    </ClInclude>
+    <ClInclude Include="libs\sqlite3ext.h">
+      <Filter>源文件\libs</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="www\cat.png">
+      <Filter>源文件\www</Filter>
+    </Image>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="www\hello.html">
+      <Filter>源文件\www</Filter>
+    </None>
+    <None Include="www\index.html">
+      <Filter>源文件\www</Filter>
+    </None>
+    <None Include="www\script.js">
+      <Filter>源文件\www</Filter>
+    </None>
+    <None Include="www\style.css">
+      <Filter>源文件\www</Filter>
+    </None>
+    <None Include="libs\argon2.pdb">
+      <Filter>源文件\libs</Filter>
+    </None>
+    <None Include="libs\sqlite3.def">
+      <Filter>源文件\libs</Filter>
+    </None>
+    <None Include="libs\sqlite3.exp">
+      <Filter>源文件\libs</Filter>
+    </None>
+    <None Include="sqlite3.dll">
+      <Filter>源文件</Filter>
+    </None>
+    <None Include="argon2.dll">
+      <Filter>源文件</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Library Include="libs\argon2.lib">
+      <Filter>源文件\libs</Filter>
+    </Library>
+    <Library Include="libs\sqlite3.lib">
+      <Filter>源文件\libs</Filter>
+    </Library>
+  </ItemGroup>
+</Project>
