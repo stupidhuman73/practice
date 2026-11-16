@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>单词大挑战</title>
+    <link rel="stylesheet" href="/game.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- 顶部状态栏 -->
+        <header>
+            <a href="/index.html" class="back-btn">🔙 返回首页</a>
+            <div class="progress">进度: <span id="current-num">1</span> / <span id="total-num">5</span></div>
+        </header>
+
+        <!-- 核心提示区 -->
+        <div class="hint-area">
+            <img id="hint-img" src="" alt="图片提示" onerror="this.src='https://via.placeholder.com/150?text=Image'">
+            <div class="audio-controls">
+                <button id="play-audio-btn">🔊 听发音</button>
+                <audio id="audio-player" src=""></audio>
+            </div>
+        </div>
+
+        <!-- 目标放置区（按音节划分的坑位） -->
+        <div id="drop-zones" class="drop-area">
+            <!-- 动态生成坑位 -->
+        </div>
+
+        <!-- 底部可拖拽的音节块 -->
+        <div id="draggable-pool" class="drag-pool">
+            <!-- 动态生成拖拽块 -->
+        </div>
+
+        <!-- 按钮区 -->
+        <div class="action-area">
+            <button id="next-btn" style="display: none;">下一关 ➡️</button>
+        </div>
+    </div>
+
+    <script src="/game.js"></script>
+</body>
+</html>

@@ -71,6 +71,9 @@
     <ClInclude Include="libs\sqlite3ext.h">
       <Filter>源文件\libs</Filter>
     </ClInclude>
+    <ClInclude Include="src\GameRoutes.h">
+      <Filter>源文件\src</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="www\cat.png">
@@ -104,6 +107,15 @@
     </None>
     <None Include="argon2.dll">
       <Filter>源文件</Filter>
+    </None>
+    <None Include="www\game.html">
+      <Filter>源文件\www</Filter>
+    </None>
+    <None Include="www\game.css">
+      <Filter>源文件\www</Filter>
+    </None>
+    <None Include="www\game.js">
+      <Filter>源文件\www</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>

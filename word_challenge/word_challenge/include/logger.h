@@ -7,6 +7,7 @@
 #include <chrono>
 #include <ctime>
 #include <iomanip>
+#include <filesystem>
 
 
 class Logger
@@ -16,7 +17,23 @@ private:
 	std::mutex mtx;                                                     //锁
 	Logger()                                                            //构造函数放到private里，防止外界直接生成实例
 	{
-		file.open("data/server.log", std::ios::app);                         //打开log文件
+        std::string logPath = "data/server.log";                        //路径是这个
+        
+        bool needBOM = false;                                           
+        std::ifstream checkFile(logPath, std::ios::binary | std::ios::ate);// 检查文件是否存在或为空
+        if (!checkFile.is_open() || checkFile.tellg() == 0) {
+            needBOM = true;                                             // 文件打不开（不存在）或者大小为 0，说明是新文件
+        }
+        checkFile.close();
+
+        //以追加模式打开
+        file.open(logPath, std::ios::app);
+
+        //如果是新文件，立刻塞入三个字节的 BOM 头以防止乱码
+        if (needBOM && file.is_open()) {
+            file << "\xEF\xBB\xBF";
+            file.flush(); // 强制立即写入
+        }
 	}
 
     std::string getCurrentTime() {                                      //获取时间的函数

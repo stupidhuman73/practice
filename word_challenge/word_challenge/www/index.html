@@ -2,30 +2,69 @@
 <html lang="zh-CN">
 <head>
     <meta charset="utf-8">
-    <title>我的第一个网站</title>
+    <title>我的学习乐园</title>
     <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+    <!-- 右上角用户区域 (保留原有ID) -->
     <div id="userArea">
         <span id="welcomeMsg"></span>
-        <button id="loginBtn">登录</button>
+        <button id="loginBtn">登录 / 注册</button>
         <button id="logoutBtn" style="display:none;">退出</button>
     </div>
-    <h1>欢迎来到我的 C++ 服务器！</h1>
-    <p>试试访问 <a href="/hello">/hello</a></p>
-    <p>这是我家的猫 <a href="/cat.png">/cat</a></p>
-    <form id="greetForm">
-        <input type="text" id="nameInput" name="name" placeholder="输入名字">
-        <button type="submit">提交</button>
-    </form>
 
-    <!-- 用来显示 AJAX 返回的结果 -->
-    <p id="result"></p>
+    <!-- 主视觉区 -->
+    <div class="hero">
+        <h1>🌟 欢迎来到你的学习乐园 🌟</h1>
+        <p>今天想学点什么呢？</p>
+    </div>
 
+    <!-- 核心功能区（卡片） -->
+    <div class="card-container">
+        <!-- 背单词卡片 -->
+        <div class="feature-card" onclick="checkLoginAndPlay()">
+            <div class="icon">📚</div>
+            <h2>单词大挑战</h2>
+            <p>拖动字母拼出正确的单词吧！</p>
+            <button class="action-btn">开始挑战</button>
+        </div>
+
+        <script>
+            function checkLoginAndPlay() {
+            const savedUser = sessionStorage.getItem("currentUser");
+            if (savedUser) {
+            // 已登录，跳转到游戏
+            window.location.href = '/game.html';
+            } else {
+            // 未登录，弹出登录框（直接模拟点击登录按钮）
+            document.getElementById("loginBtn").click();
+            }
+            }
+        </script>
+
+        <!-- 占位卡片：后续可以加其他功能 -->
+        <div class="feature-card" style="opacity: 0.6; cursor: not-allowed;">
+            <div class="icon">🏆</div>
+            <h2>我的成就</h2>
+            <p>看看你获得了多少星星？</p>
+            <button class="action-btn" disabled>敬请期待</button>
+        </div>
+    </div>
+
+    <!-- ================= 以下为保留的原有逻辑组件（隐藏或弹窗） ================= -->
+    <!-- 隐藏的测试表单（防止你的 script.js 报错找不到元素） -->
+    <div style="display: none;">
+        <form id="greetForm">
+            <input type="text" id="nameInput" name="name">
+        </form>
+        <p id="result"></p>
+    </div>
+
+    <!-- 登录面板（保留） -->
     <div id="loginPanel" class="hidden">
         <h2>登录 / 注册</h2>
-        <input type="text" id="loginName" placeholder="用户名">
-        <input type="password" id="loginPassword" placeholder="密码">
+        <input type="text" id="loginName" placeholder="请输入用户名">
+        <input type="password" id="loginPassword" placeholder="请输入密码">
         <div class="btn-group">
             <button id="doLogin">登录</button>
             <button id="doRegister">注册</button>
@@ -34,10 +73,12 @@
         <p id="loginMsg"></p>
     </div>
 
+    <!-- 用户信息面板（保留鼠标悬停显示功能） -->
     <div id="userInformation" class="hidden">
         <p id="userName"></p>
         <p id="userID"></p>
     </div>
+
     <script src="/script.js"></script>
 </body>
 </html>

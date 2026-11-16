@@ -1,0 +1,205 @@
+body {
+    background: #fdfbfb;
+    font-family: "Comic Sans MS", "微软雅黑", sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+}
+
+#game-container {
+    background: white;
+    width: 800px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    padding: 30px;
+    text-align: center;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px dashed #eee;
+    padding-bottom: 15px;
+    margin-bottom: 30px;
+}
+
+.back-btn {
+    text-decoration: none;
+    color: #666;
+    font-weight: bold;
+}
+
+.progress {
+    font-size: 18px;
+    color: #ff9a9e;
+    font-weight: bold;
+}
+
+/* 提示区 */
+.hint-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 40px;
+}
+
+#hint-img {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+    margin-bottom: 20px;
+    border-radius: 15px;
+}
+
+#play-audio-btn {
+    padding: 10px 20px;
+    background: #a1c4fd;
+    color: white;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 16px;
+    box-shadow: 0 4px 6px rgba(161, 196, 253, 0.4);
+}
+
+    #play-audio-btn:hover {
+        background: #89b2eb;
+    }
+
+/* 拖拽区 */
+.drop-area, .drag-pool {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 30px;
+    min-height: 70px;
+}
+
+/* 目标坑位 */
+.drop-zone {
+    width: 80px;
+    height: 60px;
+    border: 3px dashed #ccc;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+    font-weight: bold;
+    color: #333;
+    background: #fafafa;
+    transition: all 0.2s;
+}
+
+    .drop-zone.hovered {
+        border-color: #a1c4fd;
+        background: #e6f0ff;
+        transform: scale(1.05);
+    }
+
+/* 拖拽块 */
+.draggable-item {
+    width: 80px;
+    height: 60px;
+    background: #ffd3b6;
+    border-radius: 10px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 24px;
+    font-weight: bold;
+    color: #d35400;
+    cursor: grab;
+    box-shadow: 0 4px 0 #ffbe91;
+    user-select: none; /* 防止选中文字 */
+}
+
+    .draggable-item:active {
+        cursor: grabbing;
+    }
+
+    .draggable-item.dragging {
+        opacity: 0.5;
+    }
+
+/* 按钮 */
+#next-btn {
+    padding: 12px 40px;
+    font-size: 20px;
+    background: #a8e6cf;
+    color: #2c3e50;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    font-weight: bold;
+    box-shadow: 0 6px 0 #8ed1b2;
+    transition: transform 0.1s;
+}
+
+    #next-btn:active {
+        transform: translateY(4px);
+        box-shadow: 0 2px 0 #8ed1b2;
+    }
+/* ================= 特效与动画 ================= */
+
+/* 答错时的抖动动画 */
+@keyframes shake {
+    0%, 100% {
+        transform: translateX(0);
+    }
+
+    10%, 30%, 50%, 70%, 90% {
+        transform: translateX(-10px);
+    }
+
+    20%, 40%, 60%, 80% {
+        transform: translateX(10px);
+    }
+}
+
+.shake-effect {
+    animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both;
+    border-color: #ff6b6b !important;
+    background: #ffe3e3 !important;
+}
+
+/* 屏幕中央的大字提示 */
+.feedback-text {
+    position: fixed;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.5);
+    font-size: 60px;
+    font-weight: bold;
+    color: #ff9f43;
+    text-shadow: 2px 2px 0 #fff, 4px 4px 10px rgba(0,0,0,0.2);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+    .feedback-text.show {
+        transform: translate(-50%, -50%) scale(1.2);
+        opacity: 1;
+    }
+
+/* 撒花特效 (Confetti) */
+.confetti {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    background-color: #f00;
+    z-index: 9998;
+    pointer-events: none;
+    animation: fall linear forwards;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(100vh) rotate(720deg);
+    }
+}

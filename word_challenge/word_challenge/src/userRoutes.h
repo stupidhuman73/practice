@@ -268,7 +268,7 @@ public:
             //找到了，则返回ID，没找到返回未找到
             if (found)
             {
-                LOG_INFO(name + "返回ID成功,ID为" + std::to_string(userId));
+                LOG_INFO(name + "在登录时返回ID成功,ID为" + std::to_string(userId));
                 res.set_content(std::to_string(userId), "text/plain;charset=utf-8");
             }
             else

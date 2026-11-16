@@ -1,58 +1,13 @@
+/* ========== 全局基础设置 ========== */
 body {
-    background: #f0f4f8;
-    font-family: "微软雅黑", Arial, sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); /* 清新的渐变色 */
+    font-family: "Comic Sans MS", "微软雅黑", sans-serif; /* 稍微活泼一点的字体 */
     text-align: center;
-    padding: 50px;
+    padding: 0;
+    margin: 0;
+    min-height: 100vh;
 }
 
-h1 {
-    color: #2c3e50;
-    font-size: 36px;
-}
-
-p {
-    color: #555;
-    font-size: 18px;
-}
-
-form {
-    margin: 30px auto;
-    padding: 20px;
-    background: white;
-    border-radius: 10px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    display: inline-block;
-}
-
-input[type="text"] {
-    padding: 10px;
-    font-size: 16px;
-    border: 1px solid #ccc;
-    border-radius: 5px;
-    width: 200px;
-}
-
-button {
-    padding: 10px 20px;
-    font-size: 16px;
-    background: #3498db;
-    color: white;
-    border: none;
-    border-radius: 5px;
-    cursor: pointer;
-    margin-left: 10px;
-}
-
-    button:hover {
-        background: #2980b9;
-    }
-
-#result {
-    margin-top: 20px;
-    font-size: 20px;
-    color: #e74c3c;
-    font-weight: bold;
-}
 /* ========== 右上角用户区 ========== */
 #userArea {
     position: fixed;
@@ -60,27 +15,112 @@ button {
     right: 30px;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 15px;
     font-size: 16px;
+    z-index: 100;
 }
 
 #loginBtn, #logoutBtn {
-    padding: 8px 16px;
+    padding: 10px 20px;
     font-size: 15px;
-    background: #3498db;
+    background: #ff9a9e;
     color: white;
     border: none;
-    border-radius: 5px;
+    border-radius: 25px; /* 大圆角 */
     cursor: pointer;
+    box-shadow: 0 4px 10px rgba(255, 154, 158, 0.4);
+    transition: all 0.3s ease;
 }
 
     #loginBtn:hover, #logoutBtn:hover {
-        background: #2980b9;
+        transform: translateY(-2px);
+        background: #ff758c;
     }
 
 #welcomeMsg {
-    color: #2c3e50;
+    color: #555;
     font-weight: bold;
+    background: white;
+    padding: 8px 15px;
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* ========== 主视觉区 ========== */
+.hero {
+    padding-top: 120px;
+    margin-bottom: 50px;
+}
+
+    .hero h1 {
+        color: #4a4a4a;
+        font-size: 42px;
+        margin-bottom: 10px;
+    }
+
+    .hero p {
+        color: #7f8c8d;
+        font-size: 18px;
+    }
+
+/* ========== 卡片容器区 ========== */
+.card-container {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    flex-wrap: wrap;
+    padding: 0 20px;
+}
+
+/* ========== 功能卡片 ========== */
+.feature-card {
+    background: white;
+    width: 280px;
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+}
+
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+    }
+
+    .feature-card .icon {
+        font-size: 60px;
+        margin-bottom: 15px;
+    }
+
+    .feature-card h2 {
+        color: #2c3e50;
+        font-size: 24px;
+        margin: 10px 0;
+    }
+
+    .feature-card p {
+        color: #95a5a6;
+        font-size: 15px;
+        margin-bottom: 25px;
+        line-height: 1.5;
+    }
+
+.action-btn {
+    width: 100%;
+    padding: 12px;
+    font-size: 16px;
+    background: #a1c4fd;
+    color: white;
+    border: none;
+    border-radius: 15px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s ease;
+}
+
+.feature-card:hover .action-btn:not([disabled]) {
+    background: #4facfe;
 }
 
 /* ========== 登录面板 ========== */
@@ -91,10 +131,11 @@ button {
     transform: translate(-50%, -50%);
     background: white;
     padding: 30px 40px;
-    border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.2);
     z-index: 1000;
     text-align: center;
+    width: 300px;
 }
 
     #loginPanel.hidden {
@@ -108,79 +149,88 @@ button {
 
     #loginPanel input {
         display: block;
-        width: 250px;
-        padding: 10px;
-        margin: 12px auto;
+        width: 90%;
+        padding: 12px;
+        margin: 15px auto;
         font-size: 15px;
-        border: 1px solid #ccc;
-        border-radius: 5px;
+        border: 2px solid #ecf0f1;
+        border-radius: 10px;
+        outline: none;
+        transition: border-color 0.3s;
     }
 
+        #loginPanel input:focus {
+            border-color: #a1c4fd;
+        }
+
 .btn-group {
-    margin-top: 15px;
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
 }
 
     .btn-group button {
-        padding: 8px 18px;
+        flex: 1;
+        padding: 10px;
         margin: 0 5px;
         font-size: 15px;
         border: none;
-        border-radius: 5px;
+        border-radius: 10px;
         cursor: pointer;
         color: white;
+        font-weight: bold;
     }
 
 #doLogin {
-    background: #27ae60;
+    background: #a8e6cf;
+    color: #333;
 }
 
 #doRegister {
-    background: #3498db;
+    background: #a1c4fd;
 }
 
 #closePanel {
-    background: #95a5a6;
+    background: #ffd3b6;
+    color: #333;
 }
 
 #doLogin:hover {
-    background: #229954;
+    background: #8ed1b2;
 }
 
 #doRegister:hover {
-    background: #2980b9;
+    background: #89b2eb;
 }
 
 #closePanel:hover {
-    background: #7f8c8d;
+    background: #ffbe91;
 }
 
 #loginMsg {
     margin-top: 15px;
-    font-size: 15px;
+    font-size: 14px;
     color: #e74c3c;
+    font-weight: bold;
 }
 
-
-
-/* 用户信息显示 */
+/* ========== 用户信息悬停面板 ========== */
 #userInformation {
     position: fixed;
-    top: 60px; /* 紧贴在右上角用户区(约20px高)的下方 */
-    right: 30px; /* 和右上角用户区保持右侧对齐 */
+    top: 75px; /* 在用户区正下方 */
+    right: 30px;
     background: white;
     padding: 15px 25px;
-    border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.15); /* 阴影稍微柔和一点 */
+    border-radius: 15px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
     z-index: 1000;
-    text-align: left; /* 左对齐看起来更像正式的信息卡片 */
-    /* 🔥 核心修复：防止换行，保持美观 */
-    white-space: nowrap;
+    text-align: left;
+    white-space: nowrap; /* 防止换行 */
 }
 
-    /* 为了让名字和 ID 排列整齐，稍微调整一下 p 标签 */
     #userInformation p {
         margin: 8px 0;
-        font-size: 16px;
+        font-size: 15px;
         color: #2c3e50;
     }
 
