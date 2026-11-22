@@ -28,6 +28,8 @@
 #include"userRoutes.h"
 //导入和游戏有关的头文件
 #include"GameRoutes.h"
+//导入和管理员有关的头文件
+#include"AdminRoutes.h"
 
 
 //创建数据库
@@ -50,6 +52,8 @@ int main() {
 
     //和游戏有关的功能
     GameRoutes::GameFunc(svr, dbpool, hashpool);
+    //与管理员有关的功能
+    AdminRoutes::AdminFunc(svr, dbpool, hashpool);
     //与用户有关的所有功能
     UserRoutes::setup(svr, dbpool, hashpool);
     

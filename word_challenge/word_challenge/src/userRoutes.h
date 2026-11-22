@@ -15,7 +15,7 @@
 #include <future>
 //导入log
 #include"logger.h"
-//导入read_file
+//导入工具函数
 #include"utils.h"
 
 class UserRoutes
@@ -59,6 +59,8 @@ public:
                 else if (path.find(".js") != std::string::npos) mime = "application/javascript";
                 else if (path.find(".png") != std::string::npos) mime = "image/png";
                 else if (path.find(".jpg") != std::string::npos) mime = "image/jpeg";
+                else if (path.find(".mp3") != std::string::npos) mime = "audio/mpeg";
+                else if (path.find(".wav") != std::string::npos) mime = "audio/wav";
 
 
                 // 对于 HTML，js，css，加上 charset=utf-8 防乱码
@@ -73,7 +75,7 @@ public:
 
         // ---- POST：接收表单数据 ----
         svr.Post("/greet", [](const httplib::Request& req, httplib::Response& res) {
-            std::string name = req.get_param_value("name");
+            std::string name = get_request_param(req,"name");
             if (name.empty()) name = "陌生人";
             res.set_content("你好，" + name + "！这是 POST 响应。", "text/plain;charset=utf-8");
             });
@@ -81,8 +83,8 @@ public:
         // ---- POST：注册 ----
         svr.Post("/register", [&dbpool, &hashpool](const httplib::Request& req, httplib::Response& res) {
             //获取名字和密码
-            std::string name = req.get_param_value("name");
-            std::string password = req.get_param_value("password");
+            std::string name = get_request_param(req,"name");
+            std::string password = get_request_param(req,"password");
 
             //使用promise，以方便后面阻塞
             auto promise = std::make_shared<std::promise<std::string>>();//生成一个promise
@@ -169,8 +171,8 @@ public:
         // ---- POST：登录 ----
         svr.Post("/login", [&dbpool](const httplib::Request& req, httplib::Response& res) {
             //获取名字和密码
-            std::string name = req.get_param_value("name");
-            std::string password = req.get_param_value("password");
+            std::string name = get_request_param(req,"name");
+            std::string password = get_request_param(req,"password");
 
             //从连接池那里获取数据库的指针
             ConnectionGuard cg(dbpool);     //创建guard
@@ -226,7 +228,7 @@ public:
         //————————POST:返回用户ID————————
         svr.Post("/getID", [&dbpool](const httplib::Request& req, httplib::Response& res) {
             //获取名字
-            std::string name = req.get_param_value("name");
+            std::string name = get_request_param(req,"name");
             //如果用户名称为空，则返回空
             if (name.empty()) {
                 LOG_INFO("返回ID失败");

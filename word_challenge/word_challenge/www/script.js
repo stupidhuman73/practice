@@ -12,13 +12,37 @@ const welcomeMsg  = document.getElementById("welcomeMsg");
 const userInformation = document.getElementById("userInformation");
 const userID = document.getElementById("userID");
 const userName = document.getElementById("userName");
+const adminBtn = document.getElementById("adminBtn");
 
-// ========== 2. 页面加载时：恢复登录状态 ==========
+// ========== 2. 辅助函数：检查管理员权限 ==========
+async function checkAdminPermission(username) {
+    if (!username) {
+        adminBtn.style.display = "none";
+        return;
+    }
+    try {
+        const res = await fetch(`/api/check_admin?name=${encodeURIComponent(username)}`);
+        if (res.ok) {
+            adminBtn.style.display = "inline-block"; // 是管理员，显示按钮
+        } else {
+            adminBtn.style.display = "none";         // 不是管理员，隐藏
+        }
+    } catch (err) {
+        console.error("管理员权限检测失败", err);
+        adminBtn.style.display = "none";
+    }
+}
+
+// ========== 3. 页面加载时：恢复登录状态 ==========
 window.onload = function() {
     const savedUser = sessionStorage.getItem("currentUser");
     if (savedUser) {
         userName.textContent = "用户名：" + savedUser;
         showLoggedIn(savedUser);
+        
+        // 查管理员权限
+        checkAdminPermission(savedUser); 
+
         // 顺手拉取一下 ID
         fetch("/getID", {
             method: "POST",
@@ -28,11 +52,12 @@ window.onload = function() {
         .then(res => res.text())
         .then(idData => {
             userID.textContent = idData.includes("未找到") ? "ID: 未知" : "ID: " + idData;
-        });
+        })
+        .catch(err => console.error("获取ID失败", err));
     }
 };
 
-// ========== 3. 打开 / 关闭 登录面板 ==========
+// ========== 4. 打开 / 关闭 登录面板 ==========
 loginBtn.addEventListener("click", () => {
     loginPanel.classList.remove("hidden");
     loginMsg.textContent = "";
@@ -41,7 +66,7 @@ closePanel.addEventListener("click", () => {
     loginPanel.classList.add("hidden");
 });
 
-// ========== 4. 核心逻辑：登录 ==========
+// ========== 5. 核心逻辑：登录 ==========
 doLogin.addEventListener("click", () => {
     const name = loginName.value;
     const password = loginPassword.value;
@@ -66,8 +91,11 @@ doLogin.addEventListener("click", () => {
             userName.textContent = "用户名：" + name;
             showLoggedIn(name);
             
-            // 🔥🔥🔥 存下登录状态！绝对不会丢！
+            // 存下登录状态
             sessionStorage.setItem("currentUser", name); 
+
+            // 🔥 查管理员权限
+            checkAdminPermission(name);
 
             // 获取ID
             fetch("/getID", {
@@ -86,7 +114,7 @@ doLogin.addEventListener("click", () => {
     });
 });
 
-// ========== 5. 核心逻辑：注册 ==========
+// ========== 6. 核心逻辑：注册 ==========
 doRegister.addEventListener("click", async () => {
     const name = loginName.value;
     const password = loginPassword.value;
@@ -108,25 +136,29 @@ doRegister.addEventListener("click", async () => {
     }
 });
 
-// ========== 6. 退出登录 ==========
+// ========== 7. 退出登录 ==========
 logoutBtn.addEventListener("click", () => {
     welcomeMsg.textContent = "";
     logoutBtn.style.display = "none";
     loginBtn.style.display = "inline-block";
     userID.textContent = "";
     userName.textContent = "";
-    // 🔥 清除缓存
+    
+    // 清除缓存
     sessionStorage.removeItem("currentUser");
+
+    // 🔥 隐藏管理员按钮
+    adminBtn.style.display = "none"; 
 });
 
-// ========== 7. 辅助函数 ==========
+// ========== 8. 辅助函数：显示已登录状态 ==========
 function showLoggedIn(name) {
     welcomeMsg.textContent = "欢迎，" + name;
     loginBtn.style.display = "none";
     logoutBtn.style.display = "inline-block";
 }
 
-// 悬停显示用户信息
+// ========== 9. 用户信息悬停面板 ==========
 welcomeMsg.addEventListener("mouseover", () => {
     userInformation.classList.remove("hidden");
 });

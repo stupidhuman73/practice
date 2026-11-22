@@ -74,6 +74,9 @@
     <ClInclude Include="src\GameRoutes.h">
       <Filter>源文件\src</Filter>
     </ClInclude>
+    <ClInclude Include="src\AdminRoutes.h">
+      <Filter>源文件\src</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Image Include="www\cat.png">
@@ -115,6 +118,15 @@
       <Filter>源文件\www</Filter>
     </None>
     <None Include="www\game.js">
+      <Filter>源文件\www</Filter>
+    </None>
+    <None Include="www\admin.html">
+      <Filter>源文件\www</Filter>
+    </None>
+    <None Include="www\admin.css">
+      <Filter>源文件\www</Filter>
+    </None>
+    <None Include="www\admin.js">
       <Filter>源文件\www</Filter>
     </None>
   </ItemGroup>

@@ -34,6 +34,7 @@
     <ClInclude Include="libs\httplib.h" />
     <ClInclude Include="libs\sqlite3.h" />
     <ClInclude Include="libs\sqlite3ext.h" />
+    <ClInclude Include="src\AdminRoutes.h" />
     <ClInclude Include="src\GameRoutes.h" />
     <ClInclude Include="src\userRoutes.h" />
   </ItemGroup>
@@ -46,6 +47,9 @@
     <None Include="libs\sqlite3.def" />
     <None Include="libs\sqlite3.exp" />
     <None Include="sqlite3.dll" />
+    <None Include="www\admin.css" />
+    <None Include="www\admin.html" />
+    <None Include="www\admin.js" />
     <None Include="www\game.css" />
     <None Include="www\game.html" />
     <None Include="www\game.js" />

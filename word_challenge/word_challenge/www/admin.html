@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <title>管理员后台 - 词库管理</title>
+    <link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- 顶部导航 -->
+        <header>
+            <div class="logo">
+                <span class="icon">⚙️</span> 单词管理后台
+            </div>
+            <div class="user-info">
+                <span id="adminName">加载中...</span>
+                <a href="/index.html" class="btn-back">🔙 返回首页</a>
+            </div>
+        </header>
+
+        <!-- 主体内容 -->
+        <main>
+            <!-- 左侧：表单面板 -->
+            <section class="panel form-panel">
+                <h2 id="formTitle">➕ 添加新单词</h2>
+                <form id="wordForm">
+                    <!-- 🔥 隐藏域：用于区分添加还是修改 -->
+                    <input type="hidden" id="word_id" name="word_id">
+                    <input type="hidden" id="old_image_url" name="old_image_url">
+                    <input type="hidden" id="old_audio_url" name="old_audio_url">
+
+                    <div class="form-group">
+                        <label for="word">单词 (Word) <span class="required">*</span></label>
+                        <input type="text" id="word" name="word" placeholder="例如：apple" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="syllables">音节 (Syllables) <span class="required">*</span></label>
+                        <input type="text" id="syllables" name="syllables" placeholder="用英文逗号隔开，例如：ap,ple" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="image_file">上传图片 (选填)</label>
+                        <input type="file" id="image_file" name="image_file" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label for="audio_file">上传音频 (选填)</label>
+                        <input type="file" id="audio_file" name="audio_file" accept="audio/*">
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="submit" class="btn-submit" id="submitBtn">提交保存</button>
+                        <button type="button" class="btn-cancel hidden" id="cancelBtn" onclick="resetForm()">取消修改</button>
+                    </div>
+                    <div id="msgBox" class="msg-box hidden"></div>
+                </form>
+            </section>
+
+            <!-- 右侧：词库列表 -->
+            <section class="panel list-panel">
+                <h2>📚 现有词库</h2>
+                <div class="table-container">
+                    <table id="wordTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>单词</th>
+                                <th>音节拆分</th>
+                                <th>图片</th>
+                                <th>音频</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="6" class="loading">数据加载中...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="/admin.js"></script>
+</body>
+</html>

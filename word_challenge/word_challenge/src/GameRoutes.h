@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 //服务器所用库
 #include "httplib.h"
 #include <iostream>
@@ -6,9 +6,6 @@
 #include <sstream>
 #include <windows.h>
 #include <string>
-//哈希加密所用库
-#include <argon2.h>
-#include <random>
 //导入连接池与线程池
 #include "SQlitePool.h"
 #include "ThreadPool.h"
@@ -16,7 +13,7 @@
 #include <future>
 //导入log
 #include"logger.h"
-//导入read_file
+//导入工具函数
 #include"utils.h"
 
 class GameRoutes
@@ -27,7 +24,7 @@ public:
         svr.Get("/api/get_tasks", [&dbpool](const httplib::Request& req, httplib::Response& res) {      //获取用户答题进度的函数
             //————————先获得用户ID———————
             //获取名字
-            std::string name = req.get_param_value("name");
+            std::string name = get_request_param(req,"name");
             //如果用户名称为空，则返回空
             if (name.empty()) {
                 LOG_INFO("返回ID失败");
@@ -141,8 +138,8 @@ public:
 
         svr.Post("/api/submit_task", [&dbpool](const httplib::Request& req, httplib::Response& res) {   //将弄好的单词写入数据库的函数
             //获取名字
-            std::string name = req.get_param_value("name");
-            std::string word_id = req.get_param_value("word_id");
+            std::string name = get_request_param(req,"name");
+            std::string word_id = get_request_param(req,"word_id");
             //如果用户名称为空，则返回空
             if (name.empty()) {
                 LOG_INFO("返回ID失败");
