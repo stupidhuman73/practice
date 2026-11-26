@@ -46,6 +46,24 @@
                         <input type="file" id="audio_file" name="audio_file" accept="audio/*">
                     </div>
 
+                    <div class="form-group">
+                        <label>单词图片</label>
+                        <button type="button" id="searchImgBtn">🔍 自动搜图</button>
+                        <!-- 预览选中的图片 -->
+                        <img id="selectedImgPreview" style="display:none; width:100px; margin-top:10px;">
+                    </div>
+
+                    <!-- 挑选图片的弹窗 (默认隐藏) -->
+                    <div id="imgPickerModal" class="modal hidden">
+                        <div class="modal-content">
+                            <span class="close-btn" onclick="closeModal()">&times;</span>
+                            <h3>请选择一张图片</h3>
+                            <div id="imageGrid" class="image-grid">
+                                <!-- JS 动态塞入图片 -->
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="btn-group">
                         <button type="submit" class="btn-submit" id="submitBtn">提交保存</button>
                         <button type="button" class="btn-cancel hidden" id="cancelBtn" onclick="resetForm()">取消修改</button>

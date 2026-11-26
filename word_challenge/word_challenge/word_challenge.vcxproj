@@ -46,6 +46,7 @@
     <None Include="libs\argon2.pdb" />
     <None Include="libs\sqlite3.def" />
     <None Include="libs\sqlite3.exp" />
+    <None Include="scripts\spider.py" />
     <None Include="sqlite3.dll" />
     <None Include="www\admin.css" />
     <None Include="www\admin.html" />

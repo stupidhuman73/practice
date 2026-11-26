@@ -313,17 +313,52 @@ function showFeedbackText(text, color) {
 
 // 播放音频按钮
 playAudioBtn.addEventListener("click", () => {
-    if (audioPlayer.src) {
+    // 1. 如果有上传的音频，直接播放
+    if (audioPlayer.src && audioPlayer.src !== window.location.href) {
         audioPlayer.play();
+        playAudioBtn.textContent = "🔊 播放中...";
+        audioPlayer.onended = () => { playAudioBtn.textContent = "🔊 听发音"; };
+        return;
+    }
+
+    // 2. 如果没有上传音频，使用浏览器自带的语音合成（极速兜底）
+    if ('speechSynthesis' in window) {
+        // 先停掉可能正在播放的语音，防止重叠
+        window.speechSynthesis.cancel(); 
+        
+        const utterance = new SpeechSynthesisUtterance(currentWord.word);
+        
+        // 🔥 优化发音（找最好听的音色，放慢语速）
+        const voices = window.speechSynthesis.getVoices();
+        let bestVoice = voices.find(v => v.name.includes('Jenny') && v.lang === 'en-US') || 
+                        voices.find(v => v.lang === 'en-US' && v.name.includes('Samantha')) ||
+                        voices.find(v => v.lang === 'en-US');
+        if (bestVoice) utterance.voice = bestVoice;
+        
+        utterance.rate = 0.85; // 语速稍微慢一点，适合小孩
+        utterance.pitch = 1.1; // 音调稍微高一点，听起来更活泼
+
+        // 按钮状态变化
+        playAudioBtn.textContent = "🗣️ 正在发音...";
+        
+        utterance.onend = () => { playAudioBtn.textContent = "🔊 听发音"; };
+        utterance.onerror = () => { playAudioBtn.textContent = "🔊 听发音"; };
+
+        window.speechSynthesis.speak(utterance);
     } else {
-        // 如果没有音频，用浏览器自带的语音合成（仅限英文）
-        if ('speechSynthesis' in window) {
-            const utterance = new SpeechSynthesisUtterance(currentWord.word);
-            utterance.lang = 'en-US';
-            window.speechSynthesis.speak(utterance);
-        }
+        alert("您的浏览器不支持语音播放");
     }
 });
+
+//找最好的英文发音
+function getBestEnglishVoice() {
+    const voices = window.speechSynthesis.getVoices();
+    // 优先找微软的 Jenny 或者 苹果的 Samantha（这俩是公认最好听的）
+    let voice = voices.find(v => v.name.includes('Jenny') && v.lang === 'en-US');
+    if (!voice) voice = voices.find(v => v.name.includes('Samantha') && v.lang === 'en-US');
+    if (!voice) voice = voices.find(v => v.lang === 'en-US');
+    return voice || voices[0];
+}
 
 // 点击下一关
 nextBtn.addEventListener("click", () => {

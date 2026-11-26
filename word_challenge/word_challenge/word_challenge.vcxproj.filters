@@ -25,6 +25,9 @@
     <Filter Include="源文件\libs">
       <UniqueIdentifier>{723891db-e095-4cdd-a4e6-59ec13736a2f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="源文件\scripts">
+      <UniqueIdentifier>{0f850e84-9374-4f43-9731-b22d499cc756}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main.cpp">
@@ -128,6 +131,9 @@
     </None>
     <None Include="www\admin.js">
       <Filter>源文件\www</Filter>
+    </None>
+    <None Include="scripts\spider.py">
+      <Filter>源文件\scripts</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>

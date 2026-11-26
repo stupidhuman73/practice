@@ -11,6 +11,9 @@
 #include "ThreadPool.h"
 //导入使用线程池必须的future
 #include <future>
+//利用python获取图片的库
+#include <cstdlib> 
+#include <filesystem>
 //导入log
 #include"logger.h"
 //导入工具函数
@@ -239,6 +242,8 @@ public:
             //image和audio先存成空字符串，稍后再拼接为完整的
             std::string image_url = "";
             std::string audio_url = ""; 
+            //选中的临时图片的url
+            std::string selected_image_url = get_request_param(req,"old_image_url");
 
             //判空，如果音节和单词是空的就直接返回
             if (word.empty() || syllables.empty()) {
@@ -282,6 +287,30 @@ public:
                     LOG_ERROR("图片保存失败，请检查数据库");
                 }
 
+            }
+            else if (!selected_image_url.empty() && selected_image_url.find("/temp_images") == 0)   //如果有传临时图片的路径
+            {
+                std::string file_name = selected_image_url.substr(13);      //忽略前缀，直接获取文件名
+                std::string temp_path = "www" + selected_image_url;         //拼接为完整的路径
+                std::string formal_path = "www/images/" + file_name;         //应当移动去的路径
+
+                //移动图片
+                try
+                {
+                    if (std::filesystem::exists(formal_path))   //如果之前有，就先移除
+                    {
+                        std::filesystem::remove(formal_path);
+                    }
+                    std::filesystem::rename(temp_path, formal_path);
+                    image_url = "/images/" + file_name;     //将路径更新为转正图片的路径
+                    //LOG_INFO(temp_path);
+                    //LOG_INFO(formal_path);
+                    LOG_INFO("在添加的时候成功转正图片");
+                }
+                catch (const std::exception& e)
+                {
+                    LOG_ERROR("在添加的时候转正图片失败");
+                }
             }
 
             //音频文件
@@ -436,6 +465,30 @@ public:
                     }
 
                 }
+                else if (image_url.find("/temp_images/") == 0)   //如果有传临时图片的路径
+                {
+                    std::string file_name = image_url.substr(13);      //忽略前缀，直接获取文件名
+                    std::string temp_path = "www" + image_url;         //拼接为完整的路径
+                    std::string formal_path = "www/images/" + file_name;         //应当移动去的路径
+
+                    //移动图片
+                    try
+                    {
+                        if (std::filesystem::exists(formal_path))   //如果有，就先把之前的删了
+                        {
+                            std::filesystem::remove(formal_path);
+                        }
+                        std::filesystem::rename(temp_path, formal_path);
+                        image_url = "/images/" + file_name;     //将路径更新为转正图片的路径
+                        //LOG_INFO(temp_path);
+                        //LOG_INFO(formal_path);
+                        LOG_INFO("在编辑的时候成功转正图片");
+                    }
+                    catch (const std::exception& e)
+                    {
+                        LOG_ERROR("在编辑的时候转正图片失败");
+                    }
+                }
 
                 //音频文件
                 if (req.form.has_file("audio_file")) {
@@ -495,6 +548,156 @@ public:
                     LOG_INFO("管理员" + name + "修改词汇" + word + "失败");
                     res.status = 500;
                     res.set_content("修改词汇失败", "text/plain;charset=utf-8");
+                }
+                });
+
+            svr.Post("/api/fetch_images", [&dbpool](const httplib::Request& req, httplib::Response& res) {
+                std::string word = get_request_param(req, "word");      //获取与判空
+                if (word.empty())
+                {
+                    res.status = 400;
+                    res.set_content("单词不能为空", "text/plain;charset=utf-8");
+                    return;
+                }
+
+                std::string command = "\"E:\\Users\\dell\\miniconda3\\python.exe\" E:\\c++\\word_challenge\\word_challenge\\scripts\\spider.py " + word; //这是命令
+                LOG_INFO("正在执行python爬虫" + command);
+                
+                int result = std::system(command.c_str());  //执行这个命令，结果存result
+
+                std::ifstream json_file("www/temp_images/latest_result.json");  //打开结果
+                if (!json_file.is_open()) {         //没找到就返回
+                    res.status = 500;
+                    res.set_content("未找到抓取结果", "text/plain;charset=utf-8");
+                    return;
+                }
+
+                std::stringstream buffer;   //用于存储读取的文件
+                buffer << json_file.rdbuf();    //输入
+                json_file.close();              //关闭
+
+                // 返回给前端 (比如 ["/temp_images/apple_0.jpg", "/temp_images/apple_1.jpg", ...])
+                res.set_content(buffer.str(), "application/json;charset=utf-8");
+                });
+
+            svr.Post("/api/delete_word", [&dbpool](const httplib::Request& req, httplib::Response& res) {
+                //——————获得用户名字并查询是否是管理员——————
+                //获取名字
+                std::string name = get_request_param(req, "name");
+                //如果用户名称为空，则返回空
+                if (name.empty()) {
+                    LOG_INFO("返回ID失败");
+                    res.status = 400;
+                    res.set_content("请填写用户名", "text/plain;charset=utf-8");
+                    return;
+                }
+
+                //从连接池那里获取数据库的指针
+                ConnectionGuard cg(dbpool);     //创建guard
+                sqlite3* db = cg.get();         //从guard获取数据库指针
+
+                AdminStatus admin_result = checkAdminStatus(db, name);   //调用查询是否是管理员的语句并获取结果
+
+                //根据结果不同走向不同支线
+                if (admin_result == AdminStatus::DB_ERROR)
+                {
+                    res.status = 500;
+                    res.set_content("服务器内部错误", "text/plain;charset=utf-8");
+                    return;
+                }
+                else if (admin_result == AdminStatus::NOT_ADMIN)
+                {
+                    res.status = 403;
+                    res.set_content("403 Forbidden", "text/plain;charset=utf-8");
+                    return;
+                }
+                //如果能走到这，肯定就是管理员，进行下一步
+                std::string word_id = get_request_param(req, "word_id");
+
+                //转换id为数字，如果不对则直接返回
+                int id_int = 0;
+                try 
+                {
+                    id_int = std::stoi(word_id);
+                }
+                catch (std::invalid_argument) 
+                {
+                    res.status = 400;
+                    res.set_content("参数格式错误", "text/plain;charset=utf-8");
+                    return;
+                }
+
+                //先把音频和图片路径挑出来
+                //sql预编译
+                sqlite3_stmt* stmt; 
+                std::string sql = "SELECT image_url, audio_url FROM words WHERE id = ?";
+                std::string image_url, audio_url;
+                int rc = sqlite3_prepare_v2(db, sql.c_str(), -1, &stmt, nullptr);
+                bool done = false;
+                if (rc == SQLITE_OK)
+                {
+                    sqlite3_bind_int(stmt, 1, id_int);
+                    if (sqlite3_step(stmt) == SQLITE_ROW)
+                    {
+                        const unsigned char* img = sqlite3_column_text(stmt, 0);
+                        const unsigned char* aud = sqlite3_column_text(stmt, 0);
+                        image_url = reinterpret_cast<const char*>(img);
+                        audio_url = reinterpret_cast<const char*>(aud);
+                        done = true;
+                    }
+                    sqlite3_finalize(stmt);
+                }
+                if(!done)
+                {
+                    LOG_INFO("获取图片与链接失败，但继续尝试删除词汇");
+                }
+
+
+
+                sql = "DELETE FROM words WHERE id = ?";
+                rc = sqlite3_prepare_v2(db, sql.c_str(), -1, &stmt, nullptr);
+                if (rc != SQLITE_OK)
+                {
+                    LOG_ERROR("SQL编译失败！");
+                    res.set_content("SQL编译失败", "text/plain;charset=utf-8");
+                    return;
+                }
+
+                //填充问号
+                sqlite3_bind_int(stmt, 1, id_int);
+                //执行语句
+                rc = sqlite3_step(stmt);
+                //销毁预编译语句
+                sqlite3_finalize(stmt);
+
+                if (rc == SQLITE_DONE)
+                {
+                    LOG_INFO("管理员" + name + "删除id为" + word_id + "的词汇成功！");
+                    res.set_content("删除成功", "text/plain;charset=utf-8");
+                    if (done)
+                    {
+                        try
+                        {
+                            if (!image_url.empty() && image_url.find("/images/") == 0)
+                            {
+                                std::filesystem::remove("www"+image_url);
+                            }
+                            if (!audio_url.empty() && audio_url.find("/audio/") == 0)
+                            {
+                                std::filesystem::remove("www"+audio_url);
+                            }
+                            LOG_INFO("删除id为" + word_id + "的单词图片、音频成功!");
+                        }
+                        catch (const std::exception& e)
+                        {
+                            LOG_ERROR("删除id为"+word_id+"的单词图片、音频失败");
+                        }
+                    }
+                }
+                else
+                {
+                    LOG_INFO("管理员" + name + "删除id为" + word_id + "的词汇失败");
+                    res.set_content("删除失败", "text/plain;charset=utf-8");
                 }
                 });
 	}

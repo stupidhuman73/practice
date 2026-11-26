@@ -73,7 +73,10 @@ async function loadAllWords() {
                 <td class="syllable-cell">${sylText}</td>
                 <td>${imgHtml}</td>
                 <td>${audioHtml}</td>
-                <td><button class="btn-edit" onclick="editWord(this)">编辑</button></td>
+                <td>
+                    <button class="btn-edit" onclick="editWord(this)">编辑</button>
+                    <button class="btn-delete" onclick="deleteWord(${item.word_id})">删除</button>
+                </td>
             `;
             tableBody.appendChild(tr);
         });
@@ -116,6 +119,10 @@ function resetForm() {
     document.getElementById("word_id").value = "";
     document.getElementById("old_image_url").value = "";
     document.getElementById("old_audio_url").value = "";
+
+    // 🔥 隐藏预览图
+    document.getElementById("selectedImgPreview").style.display = "none";
+    document.getElementById("selectedImgPreview").src = "";
 
     formTitle.textContent = "➕ 添加新单词";
     formTitle.style.color = "var(--text-main)";
@@ -186,3 +193,94 @@ wordForm.addEventListener("submit", async (e) => {
         }, 5000);
     }
 });
+
+// 点击自动搜图
+document.getElementById("searchImgBtn").addEventListener("click", async () => {
+    const word = document.getElementById("word").value;
+    if (!word) { alert("请先输入单词！"); return; }
+
+    const btn = document.getElementById("searchImgBtn");
+    btn.disabled = true;
+    btn.textContent = "⏳ 抓取中..."; // 增加视觉反馈
+
+    try {
+        // 🔥 修复：接口名改为 fetch_images，请求方式改为 POST
+        const res = await fetch(`/api/fetch_images`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=utf-8' },
+            body: 'word=' + encodeURIComponent(word)
+        });
+
+        if (!res.ok) {
+            throw new Error(`HTTP error! status: ${res.status}`);
+        }
+
+        const data = await res.json();
+        const grid = document.getElementById("imageGrid");
+        grid.innerHTML = ""; 
+
+        if (data.length === 0) {
+            alert("未抓取到图片，请换个单词试试！");
+            return;
+        }
+
+        data.forEach(url => {
+            const img = document.createElement("img");
+            img.src = url;
+            img.onclick = () => selectImage(url);
+            grid.appendChild(img);
+        });
+
+        document.getElementById("imgPickerModal").classList.remove("hidden");
+    } catch (err) {
+        console.error("抓取失败", err);
+        alert("抓取失败，请检查服务器后台或稍后再试！");
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "🔍 自动搜图";
+    }
+});
+
+// 用户选定了图片
+function selectImage(url) {
+    document.getElementById("old_image_url").value = url; 
+    
+    const preview = document.getElementById("selectedImgPreview");
+    preview.src = url;
+    preview.style.display = "block"; // 显示预览
+    preview.style.width = "100px";
+    preview.style.border = "2px solid #27ae60"; // 绿框提示已选中
+    
+    closeModal();
+}
+
+function closeModal() {
+    document.getElementById("imgPickerModal").classList.add("hidden");
+}
+// 删除单词
+async function deleteWord(wordId) {
+    // 弹出确认框，防止误触
+    if (!confirm("确定要删除这个单词吗？相关的图片和音频也会被清理！")) {
+        return;
+    }
+
+    try {
+        const res = await fetch("/api/delete_word", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded; charset=utf-8" },
+            body: `name=${encodeURIComponent(currentUser)}&word_id=${wordId}`
+        });
+
+        const text = await res.text();
+
+        if (res.ok) {
+            alert("✅ " + text);
+            loadAllWords(); // 刷新列表
+        } else {
+            alert("❌ 删除失败: " + text);
+        }
+    } catch (err) {
+        console.error("删除请求失败", err);
+        alert("网络请求失败，请检查服务器");
+    }
+}
