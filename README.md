@@ -122,7 +122,9 @@ std::string command = "\"C:\\你的\\Python\\路径\\python.exe\" scripts/spider
 在浏览器中打开 http://127.0.0.1:8090 即可访问前端页面。
 
 使用指南
+
 普通用户
+
 在首页点击“登录/注册”，注册一个新账号。
 
 登录成功后，点击“开始挑战”，拖拽下方的字母方块，拼出正确的单词。
@@ -130,6 +132,7 @@ std::string command = "\"C:\\你的\\Python\\路径\\python.exe\" scripts/spider
 拼写正确可进入下一关，通关后系统会自动将成绩同步到数据库。
 
 管理员配置
+
 设置超级管理员：初次运行后，使用 DB Browser for SQLite 等工具打开 data/users.db。
 
 在 admins 表中插入一条数据，user_id 填你自己账号在 users 表中的 id。
