@@ -104,13 +104,17 @@ OpenSSL：cpp-httplib 发起 HTTPS 爬虫请求时依赖（通过 vcpkg install 
 
 
 第三步：配置 Python 解释器路径
+
 打开 AdminRoutes.h，找到调用爬虫的代码，将绝对路径改为你自己电脑上的 Python 路径：
 
 
 
 // 找到这行，替换为你自己的路径 (Anaconda Prompt 输入 where python 可查)
+
 std::string command = "\"C:\\你的\\Python\\路径\\python.exe\" scripts/spider.py " + word;
+
 第四步：编译与运行
+
 在 Visual Studio 中按 F5 编译运行程序。
 
 控制台会输出：[INFO] 数据库初始化成功！ 和 服务器启动，请访问 http://127.0.0.1:8090。
