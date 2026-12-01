@@ -1,28 +1,43 @@
 Word Challenge - 基于 C++ 的高并发全栈背单词系统
+
 这是一个面向儿童单词启蒙的全栈式 Web 应用。包含用户登录注册、拖拽式音节拼写闯关游戏、管理员后台词库管理，以及基于 Python 的自动化图片获取辅助功能。
 
+
 核心特性
+
 高性能后端：基于 C++ cpp-httplib 从零构建 Web 服务器，手写线程池与SQLite 连接池，保障高并发下的稳定性。
+
 
 安全防护：用户密码采用 Argon2 哈希加盐加密；全面使用 SQL 预编译防止注入；严格的前后端双端权限校验。
 
+
 游戏化前端：原生 JS 实现拖拽拼写交互，配合 CSS3 特效（撒花、抖动反馈）；接入 Web Speech API 实现纯正英文发音。
+
 
 自动化素材管理：集成 Python 脚本实现一键搜图，C++ 后端自动处理图片流传输、临时文件转正与垃圾清理。
 
+
 技术栈
+
 后端：C++ (C++17 标准)、cpp-httplib、SQLite3、Argon2
+
 
 前端：HTML5、CSS3、原生 JavaScript (Fetch API)
 
+
 脚本/爬虫：Python 3 (Requests)
+
 
 工具：Git、Anaconda、ngrok(可选)
 
+
 环境准备与配置说明
+
 本项目主要在 Windows 10/11 + Visual Studio 2026 环境下开发。
 
-1. 配置 Python 环境 (用于爬虫)
+
+1. 配置 Python 环境 (用于获取图片)
+
 本项目依赖 Python 从 Icons8 获取图标。推荐使用 Anaconda 进行环境管理：
 
 打开 Anaconda Prompt。
