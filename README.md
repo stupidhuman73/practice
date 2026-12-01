@@ -75,22 +75,37 @@ OpenSSL：cpp-httplib 发起 HTTPS 爬虫请求时依赖（通过 vcpkg install 
 
 
 ├── www/                  # 前端静态文件目录
+
 │   ├── images/           # 单词图片存储目录（程序自动创建）
+
 │   ├── audio/            # 单词音频存储目录（程序自动创建）
+
 │   ├── temp_images/      # 爬虫临时图片目录（程序自动创建）
+
 │   ├── index.html        # 首页
+
 │   ├── game.html         # 游戏页
+
 │   ├── admin.html        # 管理员后台
+
 │   ├── style.css
+
 │   ├── game.js
+
 │   └── admin.js
+
 ├── scripts/
+
 │   └── spider.py         # Python 爬虫脚本
+
 └── data/
+
     └── users.db          # SQLite 数据库（首次运行自动生成）
+
 
 第三步：配置 Python 解释器路径
 打开 AdminRoutes.h，找到调用爬虫的代码，将绝对路径改为你自己电脑上的 Python 路径：
+
 
 
 // 找到这行，替换为你自己的路径 (Anaconda Prompt 输入 where python 可查)
