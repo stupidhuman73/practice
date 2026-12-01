@@ -3,7 +3,7 @@ Word Challenge - 基于 C++ 的高并发全栈背单词系统
 这是一个面向儿童单词启蒙的全栈式 Web 应用。包含用户登录注册、拖拽式音节拼写闯关游戏、管理员后台词库管理，以及基于 Python 的自动化图片获取辅助功能。
 
 
-核心特性
+##核心特性
 
 高性能后端：基于 C++ cpp-httplib 从零构建 Web 服务器，手写线程池与SQLite 连接池，保障高并发下的稳定性。
 
@@ -17,7 +17,7 @@ Word Challenge - 基于 C++ 的高并发全栈背单词系统
 自动化素材管理：集成 Python 脚本实现一键搜图，C++ 后端自动处理图片流传输、临时文件转正与垃圾清理。
 
 
-技术栈
+##技术栈
 
 后端：C++ (C++17 标准)、cpp-httplib、SQLite3、Argon2
 
@@ -31,7 +31,7 @@ Word Challenge - 基于 C++ 的高并发全栈背单词系统
 工具：Git、Anaconda、ngrok(可选)
 
 
-环境准备与配置说明
+##环境准备与配置说明
 
 本项目主要在 Windows 10/11 + Visual Studio 2026 环境下开发。
 
@@ -58,8 +58,8 @@ argon2：推荐使用 vcpkg 安装（vcpkg install argon2:x64-windows）。
 
 OpenSSL：cpp-httplib 发起 HTTPS 爬虫请求时依赖（通过 vcpkg install openssl 安装）。
 
-如何在本地跑通项目
-第一步：获取代码与初始化
+##如何在本地跑通项目
+#第一步：获取代码与初始化
 克隆仓库到本地
 
 配置 C++ 项目属性：
@@ -70,7 +70,7 @@ OpenSSL：cpp-httplib 发起 HTTPS 爬虫请求时依赖（通过 vcpkg install 
 
 链接器输入（Linker Input）：添加 sqlite3.lib; argon2.lib; ws2_32.lib;。
 
-第二步：文件与目录准备
+#第二步：文件与目录准备
 在 C++ 项目的生成目录（如 x64/Debug）下，确保有以下文件夹结构：
 
 
@@ -103,7 +103,7 @@ OpenSSL：cpp-httplib 发起 HTTPS 爬虫请求时依赖（通过 vcpkg install 
     └── users.db          # SQLite 数据库（首次运行自动生成）
 
 
-第三步：配置 Python 解释器路径
+#第三步：配置 Python 解释器路径
 
 打开 AdminRoutes.h，找到调用爬虫的代码，将绝对路径改为你自己电脑上的 Python 路径：
 
@@ -113,7 +113,7 @@ OpenSSL：cpp-httplib 发起 HTTPS 爬虫请求时依赖（通过 vcpkg install 
 
 std::string command = "\"C:\\你的\\Python\\路径\\python.exe\" scripts/spider.py " + word;
 
-第四步：编译与运行
+#第四步：编译与运行
 
 在 Visual Studio 中按 F5 编译运行程序。
 
@@ -121,9 +121,9 @@ std::string command = "\"C:\\你的\\Python\\路径\\python.exe\" scripts/spider
 
 在浏览器中打开 http://127.0.0.1:8090 即可访问前端页面。
 
-使用指南
+##使用指南
 
-普通用户
+#普通用户
 
 在首页点击“登录/注册”，注册一个新账号。
 
@@ -131,7 +131,7 @@ std::string command = "\"C:\\你的\\Python\\路径\\python.exe\" scripts/spider
 
 拼写正确可进入下一关，通关后系统会自动将成绩同步到数据库。
 
-管理员配置
+#管理员配置
 
 设置超级管理员：初次运行后，使用 DB Browser for SQLite 等工具打开 data/users.db。
 
@@ -141,7 +141,7 @@ std::string command = "\"C:\\你的\\Python\\路径\\python.exe\" scripts/spider
 
 点击进入后台，即可添加词汇、上传图片/音频，或点击“自动搜图”抓取在线图标。
 
-性能压测 (Benchmark)
+##性能压测 (Benchmark)
 
 本项目使用 [hey](https://github.com/rakyll/hey) 工具进行了本地高并发压力测试，以验证自研线程池与数据库连接池的稳定性。
 
