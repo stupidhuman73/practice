@@ -309,7 +309,7 @@ public:
                 }
                 catch (const std::exception& e)
                 {
-                    LOG_ERROR("在添加的时候转正图片失败");
+                    LOG_ERROR("在添加的时候转正图片失败"+std::string(e.what()));
                 }
             }
 
@@ -640,9 +640,9 @@ public:
                     if (sqlite3_step(stmt) == SQLITE_ROW)
                     {
                         const unsigned char* img = sqlite3_column_text(stmt, 0);
-                        const unsigned char* aud = sqlite3_column_text(stmt, 0);
-                        image_url = reinterpret_cast<const char*>(img);
-                        audio_url = reinterpret_cast<const char*>(aud);
+                        const unsigned char* aud = sqlite3_column_text(stmt, 1);
+                        if(img) image_url = reinterpret_cast<const char*>(img);
+                        if(aud) audio_url = reinterpret_cast<const char*>(aud);
                         done = true;
                     }
                     sqlite3_finalize(stmt);
@@ -700,5 +700,186 @@ public:
                     res.set_content("删除失败", "text/plain;charset=utf-8");
                 }
                 });
+
+                svr.Post("/api/get_users", [&dbpool](const httplib::Request& req, httplib::Response& res) {
+                    //——————获得用户名字并查询是否是管理员——————
+                //获取名字
+                    std::string name = get_request_param(req, "name");
+                    //如果用户名称为空，则返回空
+                    if (name.empty()) {
+                        LOG_INFO("返回ID失败");
+                        res.status = 400;
+                        res.set_content("请填写用户名", "text/plain;charset=utf-8");
+                        return;
+                    }
+
+                    //从连接池那里获取数据库的指针
+                    ConnectionGuard cg(dbpool);     //创建guard
+                    sqlite3* db = cg.get();         //从guard获取数据库指针
+
+                    AdminStatus admin_result = checkAdminStatus(db, name);   //调用查询是否是管理员的语句并获取结果
+
+                    //根据结果不同走向不同支线
+                    if (admin_result == AdminStatus::DB_ERROR)
+                    {
+                        res.status = 500;
+                        res.set_content("服务器内部错误", "text/plain;charset=utf-8");
+                        return;
+                    }
+                    else if (admin_result == AdminStatus::NOT_ADMIN)
+                    {
+                        res.status = 403;
+                        res.set_content("403 Forbidden", "text/plain;charset=utf-8");
+                        return;
+                    }
+                    //如果能到这里，肯定是管理员，进行下一步
+                    sqlite3_stmt * stmt;
+                    std::string sql = "SELECT name,id FROM users ORDER BY id";
+                    int rc = sqlite3_prepare_v2(db, sql.c_str(), -1, &stmt, nullptr);
+                    if (rc != SQLITE_OK)
+                    {
+                        LOG_ERROR("SQL编译失败！");
+                        res.set_content("SQL编译失败", "text/plain;charset=utf-8");
+                        return;
+                    }
+
+                    //前置工作
+                    int user_id = -1;
+                    bool first_user = true;
+                    std::string user_name = "";
+                    std::string result = "[";
+                    while (sqlite3_step(stmt) == SQLITE_ROW)
+                    {
+                        if (!first_user) result += ",";     //不是第一行就加逗号
+                        else first_user = false;
+                        result += "{";
+
+                        const unsigned char* name = sqlite3_column_text(stmt, 0);      //第0行获取名字
+                        user_name = name ? reinterpret_cast<const char*>(name) : "";    //判空强转
+                        result += "\"user_name\":\"" + user_name + "\",";
+
+                        user_id = sqlite3_column_int(stmt, 1);      //第一行获取id
+                        result += "\"user_id\":\"" + std::to_string(user_id) + "\"}";
+
+                    }
+                    result += "]";
+
+                    //销毁并返回
+                    sqlite3_finalize(stmt);
+                    res.set_content(result, "application/json;charset=utf-8");
+
+                    });
+                svr.Post("/api/add_tasks", [&dbpool](const httplib::Request& req, httplib::Response& res) {
+                    //——————获得用户名字并查询是否是管理员——————
+                //获取名字
+                    std::string name = get_request_param(req, "name");
+                    //如果用户名称为空，则返回空
+                    if (name.empty()) {
+                        LOG_INFO("返回ID失败");
+                        res.status = 400;
+                        res.set_content("请填写用户名", "text/plain;charset=utf-8");
+                        return;
+                    }
+
+                    //从连接池那里获取数据库的指针
+                    ConnectionGuard cg(dbpool);     //创建guard
+                    sqlite3* db = cg.get();         //从guard获取数据库指针
+
+                    AdminStatus admin_result = checkAdminStatus(db, name);   //调用查询是否是管理员的语句并获取结果
+
+                    //根据结果不同走向不同支线
+                    if (admin_result == AdminStatus::DB_ERROR)
+                    {
+                        res.status = 500;
+                        res.set_content("服务器内部错误", "text/plain;charset=utf-8");
+                        return;
+                    }
+                    else if (admin_result == AdminStatus::NOT_ADMIN)
+                    {
+                        res.status = 403;
+                        res.set_content("403 Forbidden", "text/plain;charset=utf-8");
+                        return;
+                    }
+                    //如果能到这里，肯定是管理员，进行下一步
+                    //获取id序列
+                    std::string user_ids_str = get_request_param(req, "user_ids");
+                    std::string word_ids_str = get_request_param(req, "word_ids");
+
+                    //创建容器
+                    std::vector<int> user_ids, word_ids;
+
+                    //切分并放入容器中
+                    std::stringstream ss_user_ids(user_ids_str);
+                    std::string temp;
+                    while (getline(ss_user_ids, temp, ','))
+                    {
+                        if (!temp.empty())  //判空
+                        {
+                            user_ids.push_back(std::stoi(temp));
+                        }
+                    }
+
+                    std::stringstream ss_word_ids(word_ids_str);
+                    while (getline(ss_word_ids, temp, ','))
+                    {
+                        if (!temp.empty())  //判空
+                        {
+                            word_ids.push_back(std::stoi(temp));
+                        }
+                    }
+
+                    //用事务模式写入大量数据，提升效率
+                    //切换为事务模式，开始写入
+                    sqlite3_exec(db, "BEGIN TRANSACTION", nullptr, nullptr, nullptr);
+                    
+                    //SQL语句，并用IGNORE忽略重复的任务,预编译
+                    std::string sql = "INSERT OR IGNORE INTO user_progress (user_id, word_id, is_completed) VALUES (?, ?, 0)";
+                    sqlite3_stmt* stmt;
+                    sqlite3_prepare_v2(db, sql.c_str(), -1, &stmt, nullptr);
+
+                    bool has_error = false;
+                    for (int u_id : user_ids)
+                    {
+                        for (int w_id : word_ids)
+                        {
+                            //填写问号
+                            sqlite3_bind_int(stmt, 1, u_id);
+                            sqlite3_bind_int(stmt, 2, w_id);
+
+                            //将任务插入队列
+                            int rc = sqlite3_step(stmt);
+                            if (rc != SQLITE_DONE)
+                            {
+                                has_error = true;
+                            }
+
+                            //重置预编译语句
+                            sqlite3_reset(stmt);
+
+                            //有错误直接退出
+                            if (has_error) break;
+                        }
+                        if (has_error) break;
+                    }
+
+                    //销毁预编译语句
+                    sqlite3_finalize(stmt);
+
+                    if (!has_error) //如果没出错
+                    {
+                        //提交任务
+                        sqlite3_exec(db, "COMMIT", nullptr, nullptr, nullptr);
+                        LOG_INFO("发布任务成功");
+                        res.set_content("发布任务成功", "text/plain;charset=utf-8");
+                    }
+                    else   //如果出错了
+                    {
+                        //回滚任务
+                        sqlite3_exec(db, "ROLLBACK", nullptr, nullptr, nullptr);
+                        LOG_INFO("发布任务失败！");
+                        res.status = 500;
+                        res.set_content("发布任务失败！", "text/plain;charset=utf-8");
+                    }
+                    });
 	}
 };

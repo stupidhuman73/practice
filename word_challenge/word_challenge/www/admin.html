@@ -72,25 +72,53 @@
                 </form>
             </section>
 
-            <!-- 右侧：词库列表 -->
+            <!-- 右侧：列表展示面板 -->
             <section class="panel list-panel">
-                <h2>📚 现有词库</h2>
-                <div class="table-container">
-                    <table id="wordTable">
+                <!-- Tab 切换按钮 -->
+                <div class="tabs">
+                    <div>
+                        <button class="tab-btn active" onclick="switchTab('users')">👥 用户管理</button>
+                        <button class="tab-btn" onclick="switchTab('words')">📚 词库管理</button>
+                    </div>
+                    <button id="publishTaskBtn" class="btn-publish">🚀 发布勾选的任务</button>
+                </div>
+
+                <!-- 用户列表 (默认显示) -->
+                <div id="usersTab" class="tab-content">
+                    <table id="userTable">
                         <thead>
                             <tr>
-                                <th>ID</th>
-                                <th>单词</th>
-                                <th>音节拆分</th>
-                                <th>图片</th>
-                                <th>音频</th>
-                                <th>操作</th>
+                                <th style="width: 50px;"><input type="checkbox" id="selectAllUsers"></th>
+                                <th>用户 ID</th>
+                                <th>用户名</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr><td colspan="6" class="loading">数据加载中...</td></tr>
+                            <tr><td colspan="2" class="loading">数据加载中...</td></tr>
                         </tbody>
                     </table>
+                </div>
+
+                <!-- 词库列表 (默认隐藏) -->
+                <div id="wordsTab" class="tab-content" style="display: none;">
+                    <div class="table-container">
+                        <table id="wordTable">
+                            <thead>
+                                <tr>
+                                    <th style="width: 50px;"><input type="checkbox" id="selectAllWords"></th>
+                                    <th>ID</th>
+                                    <th>单词</th>
+                                    <th>音节拆分</th>
+                                    <th>图片</th>
+                                    <th>音频</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr><td colspan="6" class="loading">数据加载中...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
         </main>

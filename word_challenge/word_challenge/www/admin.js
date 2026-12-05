@@ -25,10 +25,14 @@ window.onload = async () => {
             window.location.href = "/index.html";
             return;
         }
-        loadAllWords();
+        
+        // 🔥 新增：加载用户列表（因为默认显示用户）
+        loadAllUsers();
+        // 词库列表改为按需加载，或者也一起加载也行
+        loadAllWords(); 
+
     } catch (err) {
         console.error("网络错误:", err);
-        alert("网络错误，无法连接到服务器");
     }
 };
 
@@ -68,6 +72,7 @@ async function loadAllWords() {
             tr.dataset.audio = item.audio_url || "";
 
             tr.innerHTML = `
+                <td><input type="checkbox" class="word-checkbox" value="${item.word_id}"></td>
                 <td>${item.word_id}</td>
                 <td class="word-cell">${item.word}</td>
                 <td class="syllable-cell">${sylText}</td>
@@ -146,6 +151,8 @@ wordForm.addEventListener("submit", async (e) => {
     formData.append("name", currentUser);
     formData.append("word", document.getElementById("word").value.trim());
     formData.append("syllables", document.getElementById("syllables").value.trim());
+    formData.append("old_image_url", document.getElementById("old_image_url").value);
+    formData.append("old_audio_url", document.getElementById("old_audio_url").value);
 
     // 文件处理
     const imgFile = document.getElementById("image_file").files[0];
@@ -159,8 +166,6 @@ wordForm.addEventListener("submit", async (e) => {
     if (wordId) {
         apiUrl = "/api/update_word";
         formData.append("word_id", wordId);
-        formData.append("old_image_url", document.getElementById("old_image_url").value);
-        formData.append("old_audio_url", document.getElementById("old_audio_url").value);
     }
 
     try {
@@ -284,3 +289,122 @@ async function deleteWord(wordId) {
         alert("网络请求失败，请检查服务器");
     }
 }
+// ==========================================
+// 用户管理逻辑
+// ==========================================
+async function loadAllUsers() {
+    const userTableBody = document.querySelector("#userTable tbody");
+    try {
+        userTableBody.innerHTML = '<tr><td colspan="2" class="loading">数据加载中...</td></tr>';
+        
+        const res = await fetch("/api/get_users", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded; charset=utf-8" },
+            body: "name=" + encodeURIComponent(currentUser)
+        });
+        
+        if (!res.ok) throw new Error("获取用户数据失败");
+        
+        const data = await res.json();
+        userTableBody.innerHTML = "";
+        
+        if (data.length === 0) {
+            userTableBody.innerHTML = '<tr><td colspan="2" class="no-data">暂无注册用户</td></tr>';
+            return;
+        }
+
+        data.forEach(user => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td><input type="checkbox" class="user-checkbox" value="${user.user_id}"></td>
+                <td>${user.user_id}</td>
+                <td class="word-cell">${user.user_name}</td>
+            `;
+            userTableBody.appendChild(tr);
+        });
+    } catch (err) {
+        console.error("加载用户失败:", err);
+        userTableBody.innerHTML = '<tr><td colspan="2" class="no-data" style="color:red;">加载失败，请刷新重试</td></tr>';
+    }
+}
+
+// ==========================================
+// Tab 切换逻辑
+// ==========================================
+function switchTab(tabName) {
+    // 更新按钮样式
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+
+    // 切换内容显示
+    if (tabName === 'users') {
+        document.getElementById('usersTab').style.display = 'block';
+        document.getElementById('wordsTab').style.display = 'none';
+    } else {
+        document.getElementById('usersTab').style.display = 'none';
+        document.getElementById('wordsTab').style.display = 'block';
+    }
+}
+// ==========================================
+// 全选/反选逻辑
+// ==========================================
+document.getElementById("selectAllUsers").addEventListener("change", (e) => {
+    const isChecked = e.target.checked;
+    document.querySelectorAll(".user-checkbox").forEach(cb => cb.checked = isChecked);
+});
+
+document.getElementById("selectAllWords").addEventListener("change", (e) => {
+    const isChecked = e.target.checked;
+    document.querySelectorAll(".word-checkbox").forEach(cb => cb.checked = isChecked);
+});
+
+// ==========================================
+// 发布任务逻辑
+// ==========================================
+document.getElementById("publishTaskBtn").addEventListener("click", async () => {
+    // 获取选中的用户 ID 和单词 ID
+    const selectedUsers = Array.from(document.querySelectorAll(".user-checkbox:checked")).map(cb => cb.value);
+    const selectedWords = Array.from(document.querySelectorAll(".word-checkbox:checked")).map(cb => cb.value);
+
+    if (selectedUsers.length === 0) {
+        alert("请先在【用户管理】中勾选要发布的学生！");
+        return;
+    }
+    if (selectedWords.length === 0) {
+        alert("请先在【词库管理】中勾选要发布的单词！");
+        return;
+    }
+
+    if (!confirm(`确定要给选中的 ${selectedUsers.length} 位同学发布 ${selectedWords.length} 个单词任务吗？`)) {
+        return;
+    }
+
+    const btn = document.getElementById("publishTaskBtn");
+    btn.disabled = true;
+    btn.textContent = "⏳ 发布中...";
+
+    try {
+        const res = await fetch("/api/add_tasks", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded; charset=utf-8" },
+            body: `name=${encodeURIComponent(currentUser)}&user_ids=${selectedUsers.join(',')}&word_ids=${selectedWords.join(',')}`
+        });
+
+        const text = await res.text();
+        if (res.ok) {
+            alert("✅ " + text);
+            // 发布成功后，取消所有勾选
+            document.getElementById("selectAllUsers").checked = false;
+            document.getElementById("selectAllWords").checked = false;
+            document.querySelectorAll(".user-checkbox, .word-checkbox").forEach(cb => cb.checked = false);
+        } else {
+            alert("❌ 发布失败: " + text);
+        }
+    } catch (err) {
+        console.error(err);
+        alert("网络请求失败！");
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "🚀 发布勾选的任务";
+    }
+});

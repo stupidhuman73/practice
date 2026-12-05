@@ -75,7 +75,7 @@ public:
             //————————再根据ID查询没背过的单词————————
             sql = R"(SELECT id, word, syllables, image_url, audio_url 
                      FROM words 
-                     WHERE id NOT IN (
+                     WHERE id IN (
                         SELECT word_id FROM user_progress WHERE user_id = ?
                      ) LIMIT 5)";
             rc = sqlite3_prepare_v2(db, sql.c_str(), -1, &stmt, nullptr);       //编译sql，结果存到rc
@@ -186,8 +186,7 @@ public:
                 return;
             }
             //————————写入部分————————
-            sql = R"(INSERT OR REPLACE INTO user_progress (user_id, word_id, is_completed) 
-                     VALUES (?, ?, 1);)";
+            sql = R"(DELETE FROM user_progress WHERE user_id = ? AND word_id = ?)";
             rc = sqlite3_prepare_v2(db, sql.c_str(), -1, &stmt, nullptr);       //预编译
             if (rc != SQLITE_OK) {                                              //如果失败了则报错
                 LOG_ERROR("SQL 编译失败: " + std::string(sqlite3_errmsg(db)));
